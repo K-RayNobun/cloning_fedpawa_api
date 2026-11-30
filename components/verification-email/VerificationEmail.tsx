@@ -14,13 +14,13 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ApiError } from "@/lib/api";
 import { getToken } from "@/lib/auth";
 import { apiErrorCode, verifTexts, verifyEmailToken } from "@/lib/verification";
 import { useEmailVerification } from "@/components/verification/EmailVerificationProvider";
-import { routesFor } from "@/lib/routes";
+import { routesFor, isSafeNextPath } from "@/lib/routes";
 import ButtonLoader from "@/components/ui/ButtonLoader";
 import type { Locale } from "@/lib/i18n";
 
@@ -37,6 +37,7 @@ export default function VerificationEmail({ locale = "fr" }: { locale?: Locale }
   const routes = routesFor(locale);
   const params = useSearchParams();
   const token = params.get("token")?.trim() ?? "";
+  const nextParam = params.get("next")?.trim() ?? "";
   const [state, setState] = useState<PageState>({ kind: "loading" });
   const started = useRef(false);
   const { resend, resending, feedback, clearFeedback, refresh, authenticated } =
@@ -80,6 +81,14 @@ export default function VerificationEmail({ locale = "fr" }: { locale?: Locale }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
+
+  // Redirection post-vérification vers la page d'origine (ou la
+  // souscription par défaut) plutôt que vers l'espace client.
+  useEffect(() => {
+    if (state.kind !== "success") return;
+    const target = nextParam && isSafeNextPath(nextParam) ? nextParam : routes.souscription;
+    void router.push(target);
+  }, [state.kind, nextParam, router, routes.souscription]);
 
   const feedbackText =
     feedback == null
@@ -129,7 +138,8 @@ export default function VerificationEmail({ locale = "fr" }: { locale?: Locale }
         </>
       );
       break;
-    case "success":
+    case "success": {
+      const successTarget = nextParam && isSafeNextPath(nextParam) ? nextParam : routes.souscription;
       body = (
         <>
           <div className="fp-verif-page-icon fp-verif-ok" aria-hidden="true">
@@ -139,12 +149,13 @@ export default function VerificationEmail({ locale = "fr" }: { locale?: Locale }
           </div>
           <h1>{state.dejaVerifie ? t.successAlreadyTitle : t.successTitle}</h1>
           <p>{state.dejaVerifie ? t.successAlreadyText : t.successText}</p>
-          <Link href={routes.espaceClient} className="btn btn-primary">
+          <Link href={successTarget} className="btn btn-primary">
             {t.btnGoEspace}
           </Link>
         </>
       );
       break;
+    }
     case "expired":
       body = (
         <>

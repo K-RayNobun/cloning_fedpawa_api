@@ -9,6 +9,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEmailVerification } from "@/components/verification/EmailVerificationProvider";
 import { verifTexts } from "@/lib/verification";
 import { routesFor } from "@/lib/routes";
@@ -17,6 +18,7 @@ import type { Locale } from "@/lib/i18n";
 export default function VerificationBanner({ locale = "fr" }: { locale?: Locale }) {
   const t = verifTexts(locale);
   const routes = routesFor(locale);
+  const pathname = usePathname();
   const { status, unverified, resend, resending, feedback, clearFeedback } =
     useEmailVerification();
 
@@ -67,7 +69,10 @@ export default function VerificationBanner({ locale = "fr" }: { locale?: Locale 
           )}
         </div>
         <div className="fp-verif-banner-actions">
-          <Link href={routes.verificationEmail} className="btn btn-primary btn-sm">
+          <Link
+            href={`${routes.verificationEmail}?next=${encodeURIComponent(pathname)}`}
+            className="btn btn-primary btn-sm"
+          >
             {t.btnVerifyNow}
           </Link>
           <button
