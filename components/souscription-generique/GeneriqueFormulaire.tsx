@@ -880,10 +880,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec }: GeneriqueFo
       if (res.ok || res.status === 'payment_pending') {
         localStorage.removeItem(DRAFT_KEY);
         // Stocker le draftId pour la redirection vers le flux unifié Signature → Paiement
-        const draftId = res.draft_id ?? res.id ?? res.draftId ?? res.subscription_id;
-        if (draftId) {
-          localStorage.setItem('fedpawa_redirect_draft_id', String(draftId));
-        }
+        // (déclaré plus bas après création du ContractDraft)
         // Créer un ContractDraft pour le flux signature/paiement (nouveau flux)
         // afin que /souscription/{id}/preview retrouve le dossier
         let newDraftId = null;
