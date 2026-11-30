@@ -415,21 +415,26 @@ export default function SouscriptionNouveauFlux({
 
   // Délai minimum de 30 secondes sur l'étape prévisualisation avant d'autoriser la suite
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | null = null;
+    let interval: ReturnType<typeof setInterval> | null = null;
 
     if (step === "preview") {
       setPreviewStartTime(Date.now());
       setCanProceed(false);
-      timer = setTimeout(() => {
-        setCanProceed(true);
-      }, PREVIEW_MIN_DELAY_MS);
+      interval = setInterval(() => {
+        const remaining = Math.max(0, PREVIEW_MIN_DELAY_MS - (Date.now() - (previewStartTime || 0)));
+        setTimeRemaining(remaining);
+        if (remaining <= 0) {
+          setCanProceed(true);
+        }
+      }, 1000);
     } else {
       setPreviewStartTime(null);
+      setTimeRemaining(PREVIEW_MIN_DELAY_MS);
       setCanProceed(false);
     }
 
     return () => {
-      if (timer) clearTimeout(timer);
+      if (interval) clearInterval(interval);
     };
   }, [step]);
 
@@ -1321,7 +1326,7 @@ export default function SouscriptionNouveauFlux({
                           type="button"
                           onClick={handleConfirmPreview}
                           disabled={loading || !canProceed}
-                          className="btn btn-primary"
+                          className={`btn btn-primary ${!canProceed ? 'opacity-50 cursor-not-allowed' : ''}`}
                         >
                           {loading
                             ? "Traitement…"
