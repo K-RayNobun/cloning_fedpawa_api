@@ -547,12 +547,20 @@ export default function SouscriptionNouveauFlux({
   const handleDownloadPreview = async () => {
     if (!draftId) return;
     setLoading(true);
+    setError(null);
     try {
       const res = await fetch(`/api/v1/souscription/${draftId}/preview`, {
         headers: { ...authHeaders() },
         credentials: "include",
       });
-      if (!res.ok) throw new Error("Échec du téléchargement du contrat");
+      if (!res.ok) {
+        const detail = res.status === 404 ? "Contrat introuvable." : res.status === 401 ? "Session expirée. Reconnectez-vous." : `Erreur HTTP ${res.status}`;
+        throw new Error(detail);
+      }
+      const contentType = res.headers.get("content-type") || "";
+      if (!contentType.includes("application/pdf")) {
+        throw new Error("Le serveur n'a pas retourné un PDF valide.");
+      }
       const blob = await res.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -562,8 +570,8 @@ export default function SouscriptionNouveauFlux({
       a.click();
       document.body.removeChild(a);
       window.URL.revokeObjectURL(url);
-    } catch (err) {
-      setError("Impossible de télécharger le contrat.");
+    } catch (err: any) {
+      setError(err?.message || "Impossible de télécharger le contrat.");
     } finally {
       setLoading(false);
     }
