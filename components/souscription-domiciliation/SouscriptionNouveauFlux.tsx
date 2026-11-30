@@ -15,8 +15,9 @@
 // Les données du draft sont récupérées depuis l'API backend.
 // ============================================================================
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSearchParams } from "react";
 import Link from "next/link";
+import { useSearchParams as useUrlSearchParams } from "next/navigation";
 import { apiAuthGet, apiAuthPost, apiAuthPostForm, authHeaders, fetchMe } from "@/lib/auth";
 import { ApiError, apiPost } from "@/lib/api";
 import { resolveFormError, ErrorContext } from "@/lib/form-errors";
@@ -79,7 +80,9 @@ interface Draft {
   signer_email: string;
   payer_email: string;
   flow_token: string;
+  restoration_token?: string;
   statut: string;
+  current_step?: string;
   pack: string;
   prix: number;
   contrat_data: Record<string, unknown>;
@@ -145,6 +148,10 @@ export default function SouscriptionNouveauFlux({
   const routes = routesFor(locale);
   const verif = useEmailVerification();
 
+  // Lecture du token de restauration depuis l'URL (?token=...)
+  const urlSearchParams = useUrlSearchParams();
+  const urlToken = urlSearchParams.get("token");
+
   // ------------------------------------------------------------------
   // États de flux (signature → paiement)
   // ------------------------------------------------------------------
@@ -204,6 +211,24 @@ export default function SouscriptionNouveauFlux({
   const DEBUG_ENABLED = false;
   // URL blob du PDF d'aperçu (chargé avec authentification pour l'iframe)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  // Indique qu'une restauration par token est en cours
+  const [restoring, setRestoring] = useState<boolean>(false);
+
+  /**
+   * Persiste l'étape courante du flux côté backend (pour reprise après reconnexion).
+   * Appel silencieux : en cas d'erreur, on ne bloque pas l'utilisateur.
+   */
+  const saveStep = useCallback(async (nextStep: Step) => {
+    if (!draftId) return;
+    try {
+      await apiAuthPost<{ status: string; current_step: string }>(
+        `/api/v1/souscription/${draftId}/step`,
+        { current_step: nextStep }
+      );
+    } catch {
+      /* échec silencieux : l'étape reste appliquée côté front */
+    }
+  }, [draftId]);
 
   const otpTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -232,33 +257,76 @@ export default function SouscriptionNouveauFlux({
 
   // ------------------------------------------------------------------
   // Groupe 1 — Récupération des données du draft depuis le localStorage
-  // (partagé avec GeneriqueFormulaire)
+  // (partagé avec GeneriqueFormulaire) OU restauration par token d'URL
   // ------------------------------------------------------------------
 
   // Récupère le draftId depuis la redirection de GeneriqueFormulaire
+  // ou depuis le token de restauration passé en URL (?token=...)
   useEffect(() => {
-    const stored = localStorage.getItem(REDIRECT_DRAFT_ID_KEY);
-    const id = stored ? parseInt(stored, 10) : NaN;
-    console.log("[BLOCAGE 8A] LECTURE DRAFT ID :", {
-      stored,
-      id,
-      isNaN: isNaN(id),
-      draftIdAvant: draftId,
-    });
-    const bloc8AMsg = "DEBUG BLOCAGE 8A — LECTURE DRAFT ID :\n" +
-      "stored: " + stored + "\n" +
-      "id parseInt: " + id + "\n" +
-      "isNaN: " + isNaN(id) + "\n" +
-      "draftId avant: " + draftId;
-    if (DEBUG_ENABLED) setDebugDialog({ title: "BLOCAGE 8A — LECTURE DRAFT ID", message: bloc8AMsg });
-    if (stored && !draftId) {
-      if (!isNaN(id)) {
-        setDraftId(id);
-        // On reste sur "preview" (aperçu contrat) — l'utilisateur signe après avoir vérifié
+    let cancelled = false;
+
+    (async () => {
+      // 1. Priorité : token de restauration dans l'URL (lien envoyé par email/SMS)
+      if (urlToken && !draftId && !restoring) {
+        setRestoring(true);
+        try {
+          const d = await apiAuthGet<Draft>(
+            `/api/v1/souscription/draft/restore?token=${encodeURIComponent(urlToken)}`
+          );
+          if (!cancelled && d && d.status === "ok" && d.draft_id) {
+            setDraftId(d.draft_id);
+            if (d.current_step && (d.current_step === "preview" || d.current_step === "sign" || d.current_step === "pay" || d.current_step === "success")) {
+              setStep(d.current_step as Step);
+            }
+            // Nettoyer l'URL pour ne pas garder le token dans l'historique navigateur
+            try {
+              window.history.replaceState(
+                {},
+                document.title,
+                window.location.pathname
+              );
+            } catch {
+              /* replaceState peut échouer dans certains environnements */
+            }
+          }
+        } catch {
+          /* échec silencieux : le fallback localStorage tentera de récupérer le draft */
+        } finally {
+          if (!cancelled) setRestoring(false);
+        }
+        return;
       }
-      localStorage.removeItem(REDIRECT_DRAFT_ID_KEY);
-    }
-  }, []);
+
+      // 2. Fallback : localStorage (redirection directe depuis GeneriqueFormulaire)
+      const stored = localStorage.getItem(REDIRECT_DRAFT_ID_KEY);
+      const id = stored ? parseInt(stored, 10) : NaN;
+      if (DEBUG_ENABLED) {
+        console.log("[BLOCAGE 8A] LECTURE DRAFT ID :", {
+          stored,
+          id,
+          isNaN: isNaN(id),
+          draftIdAvant: draftId,
+        });
+        const bloc8AMsg = "DEBUG BLOCAGE 8A — LECTURE DRAFT ID :\n" +
+          "stored: " + stored + "\n" +
+          "id parseInt: " + id + "\n" +
+          "isNaN: " + isNaN(id) + "\n" +
+          "draftId avant: " + draftId;
+        setDebugDialog({ title: "BLOCAGE 8A — LECTURE DRAFT ID", message: bloc8AMsg });
+      }
+      if (stored && !draftId) {
+        if (!isNaN(id)) {
+          setDraftId(id);
+          // On reste sur "preview" (aperçu contrat) — l'utilisateur signe après avoir vérifié
+        }
+        localStorage.removeItem(REDIRECT_DRAFT_ID_KEY);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [urlToken, draftId, restoring]);
 
   // Charge les données du draft depuis l'API backend
   useEffect(() => {
@@ -424,11 +492,16 @@ export default function SouscriptionNouveauFlux({
 
   const goToStep = (n: number) => {
     setStep(stepOrder[n - 1]);
+    saveStep(stepOrder[n - 1]);
   };
 
   const domPrev = () => {
     const idx = stepOrder.indexOf(step);
-    if (idx > 0) setStep(stepOrder[idx - 1]);
+    if (idx > 0) {
+      const prev = stepOrder[idx - 1];
+      setStep(prev);
+      saveStep(prev);
+    }
   };
 
   // ------------------------------------------------------------------
@@ -450,6 +523,7 @@ export default function SouscriptionNouveauFlux({
         approuve: true,
       });
       setStep("sign");
+      saveStep("sign");
     } catch (err) {
       setError(
         err instanceof ApiError
@@ -493,6 +567,7 @@ export default function SouscriptionNouveauFlux({
   // Confirmer et passer à la signature
   const handleConfirmPreview = () => {
     setStep("sign");
+    saveStep("sign");
   };
 
   // Collecte de l'email dédié (avant signature)
@@ -524,12 +599,13 @@ export default function SouscriptionNouveauFlux({
       setPaymentLinkSent(false);
       setSignatureLinkSent(true);
       setStep("sign");
+      saveStep("sign");
     } catch (err) {
       setError(
         err instanceof ApiError
           ? resolveFormError(err, "souscription", {
               validation_generic: "Erreur lors de l'enregistrement de l'e-mail.",
-              cat_unknown: "Erreur lors de la collecte de l'e-mail.",
+              cat_unknown: "Erreur lors de l'enregistrement de l'e-mail.",
             })
           : "Erreur lors de la collecte de l'e-mail."
       );
@@ -551,6 +627,7 @@ export default function SouscriptionNouveauFlux({
       }>(`/api/v1/souscription/${draftId}/payment-link`, {});
       setPaymentLinkSent(true);
       setStep("pay");
+      saveStep("pay");
     } catch (err) {
       setError(
         err instanceof ApiError
@@ -592,6 +669,7 @@ export default function SouscriptionNouveauFlux({
       // Passer à l'étape succès après initiation du paiement
       setTimeout(() => {
         setStep("success");
+        saveStep("success");
       }, 1500);
     } catch (err) {
       setPaymentError(
@@ -804,6 +882,7 @@ export default function SouscriptionNouveauFlux({
       }
       // Après signature : passage à l'étape paiement (sans sortir de l'appli)
       setStep("pay");
+      saveStep("pay");
     } catch (err) {
       setError(
         err instanceof ApiError
@@ -1665,6 +1744,7 @@ export default function SouscriptionNouveauFlux({
                       <button
                         onClick={() => {
                           setStep("sign");
+                          saveStep("sign");
                           setForm(INITIAL);
                           setDraftId(null);
                           setFlowToken(null);

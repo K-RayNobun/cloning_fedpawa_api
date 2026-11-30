@@ -884,6 +884,19 @@ export default function GeneriqueFormulaire({ locale = "fr", spec }: GeneriqueFo
         if (draftId) {
           localStorage.setItem('fedpawa_redirect_draft_id', String(draftId));
         }
+        // Récupérer le restoration_token pour permettre la reprise de session ultérieure
+        let restorationToken = res.restoration_token ?? null;
+        if (!restorationToken && draftId) {
+          try {
+            const d = await apiAuthGet<any>(`/api/v1/souscription/${draftId}`);
+            restorationToken = d.restoration_token ?? null;
+          } catch {
+            /* token non récupérable : la redirection se fera sans token */
+          }
+        }
+        if (restorationToken) {
+          localStorage.setItem('fedpawa_redirect_token', restorationToken);
+        }
         // Stocker les infos de paiement quand le statut est payment_pending
         if (res.status === 'payment_pending') {
           localStorage.setItem('fedpawa_payment_pending', JSON.stringify({
@@ -895,21 +908,27 @@ export default function GeneriqueFormulaire({ locale = "fr", spec }: GeneriqueFo
           }));
         }
         // Redirection vers le nouveau flux unifié (SouscriptionNouveauFlux)
+        // avec token de restauration si disponible (reprise de session possible)
+        const redirectUrl = restorationToken
+          ? `/souscription/signature-paiement?token=${restorationToken}`
+          : '/souscription/signature-paiement';
         console.log("[BLOCAGE 7] REDIRECTION :", {
           resOk: res.ok,
-          draftIdResolved: (res.draft_id ?? res.id ?? res.draftId) || null,
-          redirectUrl: '/souscription/signature-paiement',
+          draftIdResolved: draftId || null,
+          redirectUrl,
           localStorageDraftId: localStorage.getItem('fedpawa_redirect_draft_id') || null,
+          restorationToken: restorationToken || null,
         });
         const bloc7Msg = "DEBUG BLOCAGE 7 — REDIRECTION :\n" +
           "res.ok: " + res.ok + "\n" +
-          "draftId: " + ((res.draft_id ?? res.id ?? res.draftId) || 'AUCUN') + "\n" +
-          "redirectUrl: /souscription/signature-paiement\n" +
+          "draftId: " + (draftId || 'AUCUN') + "\n" +
+          "redirectUrl: " + redirectUrl + "\n" +
           "localStorage fedpawa_redirect_draft_id: " + (localStorage.getItem('fedpawa_redirect_draft_id') || 'rien') + "\n" +
+          "restoration_token: " + (restorationToken || 'rien') + "\n" +
           "reponse brute (/souscription): " + JSON.stringify(res);
       if (DEBUG_ENABLED) setDebugDialogOpen(true);
         setDebugDialog(prev => [...(prev || []), { title: "BLOCAGE 7 — REDIRECTION", message: bloc7Msg }]);
-        window.location.href = '/souscription/signature-paiement';
+        window.location.href = redirectUrl;
       } else {
         console.log("[BLOCAGE 5] REPONSE API ERREUR :", {
           specEndpoint: spec.endpoint,
