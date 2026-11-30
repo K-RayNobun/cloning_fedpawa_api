@@ -42,7 +42,7 @@ export interface SouscriptionNouveauFluxProps {
 // TYPES & ÉTATS INITIAUX
 // ============================================================================
 
-type Step = "preview" | "sign" | "pay" | "success";
+type Step = "preview" | "payment" | "sign";
 
 interface SouscriptionState {
   statutStructure: "existante" | "creation";
@@ -192,6 +192,12 @@ export default function SouscriptionNouveauFlux({
   const [paymentInitiated, setPaymentInitiated] = useState(false);
   const [paymentTransactionId, setPaymentTransactionId] = useState<string | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<'campay' | 'virement'>('campay');
+  // États pour l'étape de paiement (étape 2)
+  const [paymentEmail, setPaymentEmail] = useState("");
+  const [paymentStepState, setPaymentStepState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [paymentErrorMsg, setPaymentErrorMsg] = useState<string | null>(null);
+  const [paymentSuccessMsg, setPaymentSuccessMsg] = useState<string | null>(null);
+  const [paymentLoading, setPaymentLoading] = useState(false);
   const [virementStep, setVirementStep] = useState<'infos' | 'attente' | 'preuve' | 'confirmer'>('infos');
   const [virementForm, setVirementForm] = useState({
     titulaire_compte: '',
@@ -479,7 +485,7 @@ export default function SouscriptionNouveauFlux({
     try {
       const draft: Draft = {
         ...form,
-        step: step === "sign" ? 4 : step === "pay" ? 5 : 6,
+        step: step === "sign" ? 4 : step === "payment" ? 5 : 6,
         savedAt: new Date().toISOString(),
         signer_email: form.email,
         payer_email: form.email,
@@ -604,8 +610,98 @@ export default function SouscriptionNouveauFlux({
   // Confirmer et passer à la signature
   const handleConfirmPreview = () => {
     if (!canProceed) return;
-    setStep("sign");
-    saveStep("sign");
+    setStep("payment");
+    saveStep("payment");
+  };
+
+  // Envoi du lien de paiement par e-mail (étape 2)
+  const handleSendPaymentEmail = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPaymentLoading(true);
+    setPaymentErrorMsg(null);
+    setPaymentSuccessMsg(null);
+    setPaymentStepState("sending");
+
+    if (!draftId) {
+      setPaymentErrorMsg("Dossier introuvable.");
+      setPaymentLoading(false);
+      setPaymentStepState("idle");
+      return;
+    }
+
+    if (!paymentEmail.trim()) {
+      setPaymentErrorMsg("Veuillez saisir votre adresse e-mail.");
+      setPaymentLoading(false);
+      setPaymentStepState("idle");
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(paymentEmail)) {
+      setPaymentErrorMsg("L'adresse e-mail n'est pas valide.");
+      setPaymentLoading(false);
+      setPaymentStepState("idle");
+      return;
+    }
+
+    try {
+      await apiAuthPost<{
+        status: string;
+        email: string;
+        message: string;
+      }>(`/api/v1/souscription/${draftId}/payment-email`, {
+        email: paymentEmail,
+      });
+
+      setPaymentStepState("sent");
+      setPaymentSuccessMsg(`Lien de paiement envoyé à ${paymentEmail}.`);
+      setStep("payment");
+      saveStep("payment");
+    } catch (err: any) {
+      const msg = err instanceof ApiError
+        ? resolveFormError(err, "souscription", {
+            validation_generic: "Erreur lors de l'envoi du lien de paiement.",
+            cat_unknown: "Erreur lors de l'envoi du lien de paiement.",
+          })
+        : "Erreur lors de l'envoi du lien de paiement.";
+      setPaymentErrorMsg(msg);
+      setPaymentStepState("error");
+    } finally {
+      setPaymentLoading(false);
+      setPaymentStepState("idle");
+    }
+  };
+
+  // Paiement Mobile Money (étape 2)
+  const handleProcessPayment = async () => {
+    if (!draftId) return;
+    setPaymentLoading(true);
+    setPaymentErrorMsg(null);
+    try {
+      const res = await apiAuthPost<{
+        status: string;
+        statut: string;
+        transaction_id: string | null;
+        montant: number;
+        message: string;
+      }>(`/api/v1/souscription/${draftId}/pay`, {
+        phone: phone,
+        operator: operator,
+      });
+      setPaymentTransactionId(res.transaction_id ?? null);
+      setPaymentLoading(false);
+      setPaymentSuccessMsg("Paiement confirmé");
+      setPaymentStepState("sent");
+      setStep("sign");
+      saveStep("sign");
+    } catch (err: any) {
+      setPaymentLoading(false);
+      setPaymentErrorMsg(err instanceof ApiError
+        ? resolveFormError(err, "souscription", {
+            validation_generic: "Impossible d'initier le paiement. Réessayez.",
+            cat_unknown: "Erreur lors de l'initiation du paiement."
+          })
+        : "Erreur lors de l'initiation du paiement.");
+    }
   };
 
   // Collecte de l'email dédié (avant signature)
@@ -664,8 +760,8 @@ export default function SouscriptionNouveauFlux({
         message: string;
       }>(`/api/v1/souscription/${draftId}/payment-link`, {});
       setPaymentLinkSent(true);
-      setStep("pay");
-      saveStep("pay");
+      setStep("sign");
+      saveStep("sign");
     } catch (err) {
       setError(
         err instanceof ApiError
@@ -704,10 +800,10 @@ export default function SouscriptionNouveauFlux({
       });
       setPaymentInitiated(true);
       setPaymentTransactionId(res.transaction_id ?? null);
-      // Passer à l'étape succès après initiation du paiement
+      // Après envoi du lien de paiement : passer à l'étape de signature
       setTimeout(() => {
-        setStep("success");
-        saveStep("success");
+        setStep("sign");
+        saveStep("sign");
       }, 1500);
     } catch (err) {
       setPaymentError(
@@ -918,9 +1014,9 @@ export default function SouscriptionNouveauFlux({
       } catch {
         /* génération PDF non bloquante */
       }
-      // Après signature : passage à l'étape paiement (sans sortir de l'appli)
-      setStep("pay");
-      saveStep("pay");
+      // Après signature : reste sur l'étape de signature
+      setStep("sign");
+      saveStep("sign");
     } catch (err) {
       setError(
         err instanceof ApiError
@@ -977,12 +1073,11 @@ export default function SouscriptionNouveauFlux({
   // Rendu JSX
   // ============================================================================
 
-  const stepOrder: Step[] = ["preview", "sign", "pay", "success"];
+  const stepOrder: Step[] = ["preview", "payment", "sign"];
   const stepLabels = [
     "Aperçu du contrat",
-    "Signature électronique",
     "Paiement",
-    "Succès",
+    "Signature électronique",
   ];
   const currentStepIndex = stepOrder.indexOf(step);
   const gateModalOpen =
@@ -1222,7 +1317,112 @@ export default function SouscriptionNouveauFlux({
                   </div>
                 )}
 
-                {/* ÉTAPE SIGNATURE (modal) */}
+                {/* ÉTAPE PAIEMENT (étape 2) — intégrée dans la page, pas de modal */}
+                {step === "payment" && (
+                  <section className="tunnel-step-content active" data-step="payment">
+                    <div className="form-section">
+                      <h2 className="form-section-title">
+                        <span className="form-section-num">2</span> Paiement
+                      </h2>
+                      <p className="section-intro">
+                        Pour recevoir le lien de paiement, indiquez votre adresse e-mail privée.
+                        <strong>Montant à payer : {fmtFCFA(total)} FCFA</strong>
+                      </p>
+
+                      {/* Champ email optionnel pour recevoir le lien par mail */}
+                      <div className="payment-email-optional">
+                        <label>Recevoir le lien de paiement par e-mail :</label>
+                        <input
+                          type="email"
+                          placeholder="votre.email@exemple.com"
+                          value={paymentEmail}
+                          onChange={(e) => setPaymentEmail(e.target.value)}
+                        />
+                        <button
+                          onClick={(e) => {
+                            e.preventDefault();
+                            handleSendPaymentEmail(e);
+                          }}
+                          disabled={paymentLoading}
+                          className="btn btn-outline btn-small"
+                        >
+                          Envoyer le lien par e-mail
+                        </button>
+                      </div>
+
+                      {paymentErrorMsg && (
+                        <div className="alert alert-error" role="alert">
+                          {paymentErrorMsg}
+                        </div>
+                      )}
+                      {paymentSuccessMsg && paymentStepState === "sent" && (
+                        <div className="alert alert-success" role="alert">
+                          {paymentSuccessMsg}
+                        </div>
+                      )}
+
+                      {/* UI de paiement intégrée (paiement-conseil-fiscal) */}
+                      <div className="payment-ui-integrated">
+                        {/* Sélecteur opérateur */}
+                        <div className="payment-operators">
+                          <button
+                            type="button"
+                            onClick={() => setOperator("mtn")}
+                            className={`payment-operator-btn ${operator === "mtn" ? "active" : ""}`}
+                          >
+                            <span className="op-name">MTN MoMo</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setOperator("orange")}
+                            className={`payment-operator-btn ${operator === "orange" ? "active" : ""}`}
+                          >
+                            <span className="op-name">Orange Money</span>
+                          </button>
+                        </div>
+
+                        {/* Saisie téléphone */}
+                        <div className="payment-form-group">
+                          <label>Numéro de téléphone <span className="req">*</span></label>
+                          <input
+                            type="tel"
+                            placeholder="+237 6XX XXX XXX"
+                            value={phone}
+                            onChange={(e) => setPhone(e.target.value)}
+                            required
+                          />
+                        </div>
+
+                        {/* Montant */}
+                        <div className="payment-amount-row">
+                          <span className="payment-amount-label">Montant</span>
+                          <span className="payment-amount-value">{fmtFCFA(total)} FCFA</span>
+                        </div>
+
+                        {/* Bouton payer */}
+                        <button
+                          type="button"
+                          onClick={handleProcessPayment}
+                          disabled={paymentLoading}
+                          className="payment-btn-pay"
+                        >
+                          {paymentLoading ? "Paiement en cours…" : `Payer ${fmtFCFA(total)}`}
+                        </button>
+
+                        {/* Message erreur / succès */}
+                        {paymentErrorMsg && (
+                          <div className="alert alert-error">{paymentErrorMsg}</div>
+                        )}
+                        {paymentSuccessMsg && (
+                          <div className="alert alert-success">
+                            ✅ Paiement confirmé. Transaction : {paymentTransactionId}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </section>
+                )}
+                {/* ÉTAPE SIGNATURE (étape 3, conservée) */}
                 {step === "sign" && (
                   <div
                     id="signature-modal-overlay"
@@ -1355,8 +1555,8 @@ export default function SouscriptionNouveauFlux({
                   </div>
                 )}
 
-                {/* ÉTAPE PAIEMENT */}
-                {step === "pay" && (
+                {/* ÉTAPE PAIEMENT (désactivée — remplacée par l'étape "payment" intégrée) */}
+                {step === "payment" && false && (
                   <div className="tunnel-step-content active" data-step="pay">
                     <section className="form-section">
                       <h2 className="form-section-title">
@@ -1762,8 +1962,8 @@ export default function SouscriptionNouveauFlux({
                   </div>
                 )}
 
-                {/* ÉCRAN DE SUCCÈS (alternatif si showSuccess=false mais step=success) */}
-                {step === "success" && !showSuccess && (
+                {/* ÉCRAN DE SUCCÈS (désactivé — remplacé par l'étape "payment" intégrée) */}
+                {step === "sign" && false && (
                   <div className="text-center py-12">
                     <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
                       <span className="text-2xl">✓</span>
