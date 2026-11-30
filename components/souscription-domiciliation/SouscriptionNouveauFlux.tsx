@@ -608,10 +608,27 @@ export default function SouscriptionNouveauFlux({
   };
 
   // Confirmer et passer à la signature
-  const handleConfirmPreview = () => {
+  const handleConfirmPreview = async () => {
     if (!canProceed) return;
-    setStep("payment");
-    saveStep("payment");
+    if (!draftId) return;
+    setLoading(true);
+    setError(null);
+    try {
+      await apiAuthPost<any>(`/api/v1/souscription/${draftId}/approve`, {
+        approuve: true,
+      });
+      setStep("payment");
+      saveStep("payment");
+    } catch (err: any) {
+      setError(err instanceof ApiError
+        ? resolveFormError(err, "souscription", {
+            validation_generic: "Erreur lors de l'approbation du contrat.",
+            cat_unknown: "Erreur lors de l'approbation du contrat."
+          })
+        : "Erreur lors de l'approbation du contrat.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   // Envoi du lien de paiement par e-mail (étape 2)
