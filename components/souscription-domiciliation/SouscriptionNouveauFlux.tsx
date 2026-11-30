@@ -200,6 +200,10 @@ export default function SouscriptionNouveauFlux({
   const [auditEntries, setAuditEntries] = useState<{ timestamp: string; action: string; ip: string; details: Record<string, unknown> }[]>([]);
   const [pdfHash, setPdfHash] = useState<string | null>(null);
   const [debugDialog, setDebugDialog] = useState<{ title: string; message: string } | null>(null);
+  // Debug dialogs désactivés en production (2026-11-30)
+  const DEBUG_ENABLED = false;
+  // URL blob du PDF d'aperçu (chargé avec authentification pour l'iframe)
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   const otpTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -246,11 +250,11 @@ export default function SouscriptionNouveauFlux({
       "id parseInt: " + id + "\n" +
       "isNaN: " + isNaN(id) + "\n" +
       "draftId avant: " + draftId;
-    setDebugDialog({ title: "BLOCAGE 8A — LECTURE DRAFT ID", message: bloc8AMsg });
+    if (DEBUG_ENABLED) setDebugDialog({ title: "BLOCAGE 8A — LECTURE DRAFT ID", message: bloc8AMsg });
     if (stored && !draftId) {
       if (!isNaN(id)) {
         setDraftId(id);
-        setStep("sign");
+        // On reste sur "preview" (aperçu contrat) — l'utilisateur signe après avoir vérifié
       }
       localStorage.removeItem(REDIRECT_DRAFT_ID_KEY);
     }
@@ -277,7 +281,7 @@ export default function SouscriptionNouveauFlux({
           "d.contrat_data: " + (d?.contrat_data ? 'présent' : 'absent') + "\n" +
           "d.prix: " + (d?.prix || 'aucun') + "\n" +
           "d.flow_token: " + (d?.flow_token || 'aucun');
-        setDebugDialog({ title: "BLOCAGE 8B — CHARGEMENT DRAFT API", message: bloc8BMsg });
+        if (DEBUG_ENABLED) setDebugDialog({ title: "BLOCAGE 8B — CHARGEMENT DRAFT API", message: bloc8BMsg });
         if (d && d.status === 'ok') {
           setForm({
             statutStructure: (d.statutStructure as "existante" | "creation") ?? "existante",
@@ -321,10 +325,28 @@ export default function SouscriptionNouveauFlux({
           "draftId: " + draftId + "\n" +
           "erreur: " + (err?.message || 'inconnu') + "\n" +
           "statut: " + (err?.status || 'inconnu');
-        setDebugDialog({ title: "BLOCAGE 8C — ERREUR API APRÈS REDIRECTION", message: bloc8CMsg });
+        if (DEBUG_ENABLED) setDebugDialog({ title: "BLOCAGE 8C — ERREUR API APRÈS REDIRECTION", message: bloc8CMsg });
       }
     })();
   }, [draftId]);
+
+  // Charge le PDF d'aperçu du contrat avec authentification (pour l'iframe — le src direct sur l'API renvoie 401 car l'iframe n'envoie pas le header Bearer)
+  useEffect(() => {
+    if (!draftId || previewUrl) return;
+    (async () => {
+      try {
+        const res = await fetch(`/api/v1/souscription/${draftId}/preview`, {
+          headers: { ...authHeaders() },
+          credentials: "include",
+        });
+        if (!res.ok) return;
+        const blob = await res.blob();
+        setPreviewUrl(window.URL.createObjectURL(blob));
+      } catch {
+        /* dégradation silencieuse : l'aperçu restera vide */
+      }
+    })();
+  }, [draftId, previewUrl]);
 
   // Pré-remplissage depuis /me (utilisateur connecté)
   useEffect(() => {
@@ -972,6 +994,20 @@ export default function SouscriptionNouveauFlux({
                           marginBottom: 24,
                         }}
                       >
+                        <div style={{ marginBottom: 20 }}>
+                          <h3 style={{ fontSize: '1rem', marginBottom: 12, color: '#15294D' }}>Aperçu du document</h3>
+                          {previewUrl ? (
+                            <iframe
+                              src={previewUrl}
+                              style={{ width: '100%', height: '400px', border: 'none', borderRadius: '4px' }}
+                              title="Aperçu du contrat"
+                            />
+                          ) : (
+                            <div style={{ width: '100%', height: '400px', border: '1px dashed #e2e8f0', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b' }}>
+                              Chargement de l'aperçu du contrat…
+                            </div>
+                          )}
+                        </div>
                         <h3
                           style={{
                             fontSize: "1rem",
@@ -1654,8 +1690,8 @@ export default function SouscriptionNouveauFlux({
     </>
   );
 
-  {/* Debug dialog — replaces all alert() calls with COPY + CLOSE buttons */}
-  {debugDialog && (
+  {/* Debug dialog — désactivé en production */}
+  {DEBUG_ENABLED && debugDialog && (
     <div style={{ position: "fixed", inset: 0, background: "rgba(8,12,24,0.7)", backdropFilter: "blur(2px)", zIndex: 10000, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
       <div style={{ background: "var(--color-bg-main)", borderRadius: 14, maxWidth: 700, width: "100%", maxHeight: "80vh", padding: 0, boxShadow: "0 20px 60px rgba(0,0,0,0.4)", border: "1px solid var(--color-border)", overflow: "hidden", display: "flex", flexDirection: "column" }}>
         <div style={{ padding: 20, borderBottom: "1px solid var(--color-border)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>

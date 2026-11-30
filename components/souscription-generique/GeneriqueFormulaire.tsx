@@ -376,6 +376,8 @@ export default function GeneriqueFormulaire({ locale = "fr", spec }: GeneriqueFo
   const [isCreationStructure, setIsCreationStructure] = useState(spec.statutStructure ? false : true);
   const [debugDialogOpen, setDebugDialogOpen] = useState(false);
   const [debugDialog, setDebugDialog] = useState<{ title: string; message: string }[]>([]);
+  // Debug dialogs désactivés en production (2026-11-30)
+  const DEBUG_ENABLED = false;
 
   const TOTAL_STEPS = spec.totalSteps;
   const DRAFT_KEY = spec.localStorageKey;
@@ -779,7 +781,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec }: GeneriqueFo
         }))) + "\n" +
         "form.files: " + JSON.stringify(form.files) + "\n" +
         "form.checkboxes: " + JSON.stringify({ chkCgv: form.chkCgv, chkCadre: form.chkCadre, chkExactitude: form.chkExactitude });
-      setDebugDialogOpen(true);
+      if (DEBUG_ENABLED) setDebugDialogOpen(true);
       setDebugDialog(prev => [...(prev || []), { title: "BLOCAGE 1 — VALIDATION", message: bloc1Msg }]);
       setErrors(errs);
       return;
@@ -796,7 +798,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec }: GeneriqueFo
         "form.noImmat: " + form.noImmat + "\n" +
         "spec.noImmat: " + spec.noImmat + "\n" +
         "form.statutStructure: " + form.statutStructure;
-      setDebugDialogOpen(true);
+      if (DEBUG_ENABLED) setDebugDialogOpen(true);
       setDebugDialog(prev => [...(prev || []), { title: "BLOCAGE 2 — NO IMMAT", message: bloc2Msg }]);
       setSmartModal("open");
       return;
@@ -825,7 +827,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec }: GeneriqueFo
       const uploadedFiles = await uploadAllFiles();
       // Retour de /upload reçu : on affiche maintenant les réponses brutes.
       if (hasFileUploads) {
-      setDebugDialogOpen(true);
+      if (DEBUG_ENABLED) setDebugDialogOpen(true);
         setDebugDialog(prev => [...(prev || []), {
           title: "UPLOAD — RÉPONSE BACKEND (/upload)",
           message: "DEBUG UPLOAD — réponses brutes de /api/v1/souscription/upload (retour reçu) :\n" +
@@ -869,7 +871,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec }: GeneriqueFo
           "verif.unverified: " + verif.unverified + "\n" +
           "verif.status: " + verif.status + "\n" +
           "verif.gateOpen: " + verif.gateOpen;
-      setDebugDialogOpen(true);
+      if (DEBUG_ENABLED) setDebugDialogOpen(true);
         setDebugDialog(prev => [...(prev || []), { title: "BLOCAGE 3 — EMAIL NON VERIFIE", message: bloc3Msg }]);
         verif.requestGate();
         return;
@@ -905,7 +907,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec }: GeneriqueFo
           "redirectUrl: /souscription/signature-paiement\n" +
           "localStorage fedpawa_redirect_draft_id: " + (localStorage.getItem('fedpawa_redirect_draft_id') || 'rien') + "\n" +
           "reponse brute (/souscription): " + JSON.stringify(res);
-      setDebugDialogOpen(true);
+      if (DEBUG_ENABLED) setDebugDialogOpen(true);
         setDebugDialog(prev => [...(prev || []), { title: "BLOCAGE 7 — REDIRECTION", message: bloc7Msg }]);
         window.location.href = '/souscription/signature-paiement';
       } else {
@@ -936,7 +938,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec }: GeneriqueFo
           "draftId resolu: " + ((res.draft_id ?? res.id ?? res.draftId) || 'AUCUN') + "\n" +
           "reponse brute: " + JSON.stringify(res) + "\n" +
           "reponse backend (/souscription) COMPLÈTE (sans troncature): " + JSON.stringify(res);
-        setDebugDialogOpen(true);
+        if (DEBUG_ENABLED) setDebugDialogOpen(true);
         setDebugDialog(prev => [...(prev || []), { title: "BLOCAGE 5 — REPONSE API ERREUR", message: bloc5Msg }]);
         setErrors([res.message || "Erreur lors de la soumission"]);
       }
@@ -954,7 +956,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec }: GeneriqueFo
         "isEmailNonVerifieError: " + isEmailNonVerifieError(err) + "\n" +
         "detail: " + JSON.stringify(err) + "\n" +
         "exception backend COMPLÈTE (sans troncature): " + JSON.stringify(err);
-      setDebugDialogOpen(true);
+      if (DEBUG_ENABLED) setDebugDialogOpen(true);
       setDebugDialog(prev => [...(prev || []), { title: "BLOCAGE 6 — EXCEPTION", message: bloc6Msg }]);
       if (isEmailNonVerifieError(err)) {
         verif.requestGate();
@@ -1850,8 +1852,8 @@ export default function GeneriqueFormulaire({ locale = "fr", spec }: GeneriqueFo
         </div>
       )}
 
-      {/* Debug dialog — affiche tous les messages des étapes en cumul (petite police) */}
-      {debugDialogOpen && debugDialog.length > 0 && (
+      {/* Debug dialog — désactivé en production */}
+      {DEBUG_ENABLED && debugDialogOpen && debugDialog.length > 0 && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(8,12,24,0.7)", backdropFilter: "blur(2px)", zIndex: 10000, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
           <div style={{ background: "rgba(212, 175, 55, 0.05)", borderRadius: 14, maxWidth: 700, width: "100%", maxHeight: "80vh", padding: 0, boxShadow: "0 20px 60px rgba(0,0,0,0.4)", border: "3px solid #D4AF37", overflow: "hidden", display: "flex", flexDirection: "column" }}>
             <div style={{ padding: 20, borderBottom: "1px solid var(--color-border)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
