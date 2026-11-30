@@ -11,7 +11,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { type Locale, getPageDictionary } from "@/lib/i18n";
-import { apiAuthPost, apiAuthPostForm, fetchMe } from "@/lib/auth";
+import { apiAuthPost, apiAuthPostForm, apiAuthGet, fetchMe } from "@/lib/auth";
 import { isEmailNonVerifieError } from "@/lib/verification";
 import { useEmailVerification } from "@/components/verification/EmailVerificationProvider";
 import { routesFor } from "@/lib/routes";
