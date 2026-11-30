@@ -120,7 +120,20 @@ export function apiAuthPost<T>(
   });
 }
 
-/** PUT authentifié, corps JSON sérialisé (préférences notifications, vague E). */
+/** PATCH authentifié, corps JSON sérialisé. */
+export function apiAuthPatch<T>(
+  path: string,
+  body?: unknown,
+): Promise<T> {
+  return request<T>(path, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    credentials: "include",
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+}
+
+/** POST authentifié, corps JSON sérialisé (préférences notifications, vague E). */
 export function apiAuthPut<T>(
   path: string,
   body?: unknown,
