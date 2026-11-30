@@ -884,19 +884,38 @@ export default function GeneriqueFormulaire({ locale = "fr", spec }: GeneriqueFo
         if (draftId) {
           localStorage.setItem('fedpawa_redirect_draft_id', String(draftId));
         }
-        // Récupérer le restoration_token pour permettre la reprise de session ultérieure
-        let restorationToken = res.restoration_token ?? null;
-        if (!restorationToken && draftId) {
-          try {
-            const d = await apiAuthGet<any>(`/api/v1/souscription/${draftId}`);
-            restorationToken = d.restoration_token ?? null;
-          } catch {
-            /* token non récupérable : la redirection se fera sans token */
+        // Créer un ContractDraft pour le flux signature/paiement (nouveau flux)
+        // afin que /souscription/{id}/preview retrouve le dossier
+        let newDraftId = null;
+        let restorationToken = null;
+        try {
+          const draftRes = await apiAuthPost<any>("/api/v1/souscription/draft", {
+            email: form.email,
+            pack: form.pack,
+            nom: form.denomination,
+            entreprise: form.denomination,
+            telephone: form.telephone,
+            adresse: form.adresse,
+            rccm: form.rccm,
+            niu: form.niu,
+            representant: form.nomComplet,
+            qualite: form.fonction || "Représentant légal",
+          });
+          if (draftRes.ok || draftRes.status === 'draft_created') {
+            newDraftId = draftRes.draft_id;
+            restorationToken = draftRes.restoration_token;
+            if (newDraftId) {
+              localStorage.setItem('fedpawa_redirect_draft_id', String(newDraftId));
+            }
+            if (restorationToken) {
+              localStorage.setItem('fedpawa_redirect_token', restorationToken);
+            }
           }
+        } catch {
+          /* création du ContractDraft échouée : on garde le draftId de la réponse */
         }
-        if (restorationToken) {
-          localStorage.setItem('fedpawa_redirect_token', restorationToken);
-        }
+
+        const draftId = newDraftId ?? (res.draft_id ?? res.id ?? res.draftId ?? res.subscription_id);
         // Stocker les infos de paiement quand le statut est payment_pending
         if (res.status === 'payment_pending') {
           localStorage.setItem('fedpawa_payment_pending', JSON.stringify({
