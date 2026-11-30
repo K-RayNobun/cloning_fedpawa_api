@@ -15,9 +15,8 @@
 // Les données du draft sont récupérées depuis l'API backend.
 // ============================================================================
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSearchParams } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useSearchParams as useUrlSearchParams } from "next/navigation";
 import { apiAuthGet, apiAuthPost, apiAuthPostForm, authHeaders, fetchMe } from "@/lib/auth";
 import { ApiError, apiPost } from "@/lib/api";
 import { resolveFormError, ErrorContext } from "@/lib/form-errors";
@@ -148,9 +147,15 @@ export default function SouscriptionNouveauFlux({
   const routes = routesFor(locale);
   const verif = useEmailVerification();
 
-  // Lecture du token de restauration depuis l'URL (?token=...)
-  const urlSearchParams = useUrlSearchParams();
-  const urlToken = urlSearchParams.get("token");
+  // Lecture du token de restauration depuis l'URL (?token=...) — côté client uniquement
+  const [urlToken, setUrlToken] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      setUrlToken(params.get("token"));
+    }
+  }, []);
 
   // ------------------------------------------------------------------
   // États de flux (signature → paiement)
