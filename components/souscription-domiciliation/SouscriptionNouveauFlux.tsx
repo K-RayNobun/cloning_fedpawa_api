@@ -178,6 +178,10 @@ export default function SouscriptionNouveauFlux({
   const [prix, setPrix] = useState<number>(0);
   const [otpSent, setOtpSent] = useState(false);
   const [invoice, setInvoice] = useState<{ dateStr: string; num: string } | null>(null);
+  // Délai minimum de 30 secondes sur l'étape prévisualisation avant d'autoriser la suite
+  const [previewStartTime, setPreviewStartTime] = useState<number | null>(null);
+  const [canProceed, setCanProceed] = useState<boolean>(false);
+  const PREVIEW_MIN_DELAY_MS = 30_000;
   const [signatureImage, setSignatureImage] = useState<string | null>(null);
   const [signatureMetadata, setSignatureMetadata] = useState<{ timestamp: string; ip: string; method: string; userAgent: string } | null>(null);
   const [emailInput, setEmailInput] = useState("");
@@ -403,6 +407,26 @@ export default function SouscriptionNouveauFlux({
     })();
   }, [draftId]);
 
+  // Délai minimum de 30 secondes sur l'étape prévisualisation avant d'autoriser la suite
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+
+    if (step === "preview") {
+      setPreviewStartTime(Date.now());
+      setCanProceed(false);
+      timer = setTimeout(() => {
+        setCanProceed(true);
+      }, PREVIEW_MIN_DELAY_MS);
+    } else {
+      setPreviewStartTime(null);
+      setCanProceed(false);
+    }
+
+    return () => {
+      if (timer) clearTimeout(timer);
+    };
+  }, [step]);
+
   // Charge le PDF d'aperçu du contrat avec authentification (pour l'iframe — le src direct sur l'API renvoie 401 car l'iframe n'envoie pas le header Bearer)
   useEffect(() => {
     if (!draftId || previewUrl) return;
@@ -579,6 +603,7 @@ export default function SouscriptionNouveauFlux({
 
   // Confirmer et passer à la signature
   const handleConfirmPreview = () => {
+    if (!canProceed) return;
     setStep("sign");
     saveStep("sign");
   };
@@ -1183,10 +1208,14 @@ export default function SouscriptionNouveauFlux({
                         <button
                           type="button"
                           onClick={handleConfirmPreview}
-                          disabled={loading}
+                          disabled={loading || !canProceed}
                           className="btn btn-primary"
                         >
-                          Poursuivre vers la signature
+                          {loading
+                            ? "Traitement…"
+                            : !canProceed
+                              ? `Veuillez patienter... (${Math.ceil((PREVIEW_MIN_DELAY_MS - (Date.now() - (previewStartTime || 0))) / 1000)}s)`
+                              : "Poursuivre vers la signature"}
                         </button>
                       </div>
                     </section>
