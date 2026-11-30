@@ -317,6 +317,9 @@ function DropzoneGen({
       </svg>
       <h5>{field.title} {field.required && <em className="req">*</em>}</h5>
       <p>{field.hint}</p>
+      {/* Limite affichée côté front (2026-11-30) : le backend accepte 10 Mo max,
+          on demande 8 Mo pour garder une marge sous la limite nginx/app. */}
+      <p>Taille maximale : 8 Mo par fichier</p>
       <span className="dz-filename">{file ? `📄 ${file.name} (${Math.round(file.size / 1024)} Ko)` : ""}</span>
       <input
         id={fieldId + "-input"}
@@ -811,7 +814,14 @@ export default function GeneriqueFormulaire({ locale = "fr", spec }: GeneriqueFo
       // PAS de dialog ici : la requête /upload est en pending. On loggue seulement
       // dans la console ; le dialog s'ouvrira quand la réponse sera revenue.
       console.log(uploadMsg);
-      const hasFileUploads = Object.values(form.files || {}).some((f) => f instanceof File);
+      // Filtrer les entrées invalides : ne garder que les File ou les strings non-vides
+      const validFiles: Record<string, File | string> = {};
+      for (const [fieldId, file] of Object.entries(form.files || {})) {
+        if (file instanceof File || (typeof file === "string" && file)) {
+          validFiles[fieldId] = file;
+        }
+      }
+      const hasFileUploads = Object.values(validFiles).length > 0;
       const uploadedFiles = await uploadAllFiles();
       // Retour de /upload reçu : on affiche maintenant les réponses brutes.
       if (hasFileUploads) {
