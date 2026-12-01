@@ -180,8 +180,10 @@ export default function SouscriptionNouveauFlux({
   const [invoice, setInvoice] = useState<{ dateStr: string; num: string } | null>(null);
   // Délai minimum de 30 secondes sur l'étape prévisualisation avant d'autoriser la suite
   const [previewStartTime, setPreviewStartTime] = useState<number | null>(null);
-  const [canProceed, setCanProceed] = useState<boolean>(false);
+  const previewStartTimeRef = useRef<number | null>(null);
   const PREVIEW_MIN_DELAY_MS = 30_000;
+  const [canProceed, setCanProceed] = useState<boolean>(false);
+  const [timeRemaining, setTimeRemaining] = useState<number>(PREVIEW_MIN_DELAY_MS);
   const [signatureImage, setSignatureImage] = useState<string | null>(null);
   const [signatureMetadata, setSignatureMetadata] = useState<{ timestamp: string; ip: string; method: string; userAgent: string } | null>(null);
   const [emailInput, setEmailInput] = useState("");
@@ -418,17 +420,17 @@ export default function SouscriptionNouveauFlux({
     let interval: ReturnType<typeof setInterval> | null = null;
 
     if (step === "preview") {
-      setPreviewStartTime(Date.now());
+      previewStartTimeRef.current = Date.now();
       setCanProceed(false);
       interval = setInterval(() => {
-        const remaining = Math.max(0, PREVIEW_MIN_DELAY_MS - (Date.now() - (previewStartTime || 0)));
+        const remaining = Math.max(0, PREVIEW_MIN_DELAY_MS - (Date.now() -        (previewStartTimeRef.current || 0)));
         setTimeRemaining(remaining);
         if (remaining <= 0) {
           setCanProceed(true);
         }
       }, 1000);
     } else {
-      setPreviewStartTime(null);
+      previewStartTimeRef.current = null;
       setTimeRemaining(PREVIEW_MIN_DELAY_MS);
       setCanProceed(false);
     }
@@ -1331,7 +1333,7 @@ export default function SouscriptionNouveauFlux({
                           {loading
                             ? "Traitement…"
                             : !canProceed
-                              ? `Veuillez patienter... (${Math.ceil((PREVIEW_MIN_DELAY_MS - (Date.now() - (previewStartTime || 0))) / 1000)}s)`
+                              ? `Veuillez patienter... (${Math.ceil(timeRemaining / 1000)}s)`
                               : "Poursuivre vers la signature"}
                         </button>
                       </div>
