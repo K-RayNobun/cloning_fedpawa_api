@@ -65,25 +65,25 @@ export function RichTextEditor({ value, onChange, className }: RichTextEditorPro
   }, [insertAtCursor]);
 
   return (
-    <div className={`rich-text-editor ${className || ""}`} style={{ minHeight: 200, flex: 1, height: "100%", border: "1px solid var(--color-border)", borderRadius: 6, padding: 12, outline: "none", display: "flex", flexDirection: "column" }}>
-      <div style={{ display: "flex", gap: 8, marginBottom: 8, flexWrap: "wrap" }}>
-        <button type="button" className="btn btn-sm btn-outline" onClick={() => insertAtCursor("**{selection}**", true)} title="Gras">
-          <b>B</b>
+    <div className={`rich-text-editor ${className || ""}`} style={{ minHeight: 200, flex: 1, height: "100%", border: "1px solid var(--color-border)", borderRadius: 6, background: "var(--color-bg-main)", color: "var(--color-text-main)", padding: 12, outline: "none", display: "flex", flexDirection: "column" }}>
+      <div style={{ display: "flex", gap: 6, marginBottom: 8, flexWrap: "wrap" }}>
+        <button type="button" className="btn btn-sm btn-outline rte-btn-icon" onClick={() => insertAtCursor("**{selection}**", true)} title="Gras">
+          B
         </button>
-        <button type="button" className="btn btn-sm btn-outline" onClick={() => insertAtCursor("*{selection}*", true)} title="Italique">
-          <i>I</i>
+        <button type="button" className="btn btn-sm btn-outline rte-btn-icon" onClick={() => insertAtCursor("*{selection}*", true)} title="Italique">
+          I
         </button>
-        <button type="button" className="btn btn-sm btn-outline" onClick={() => {
+        <button type="button" className="btn btn-sm btn-outline rte-btn-icon" onClick={() => {
           const url = window.prompt("Entrez l'URL du lien :");
           if (url) insertAtCursor(`[{selection}](${url})`, true);
         }} title="Lien">
           🔗
         </button>
-        <button type="button" className="btn btn-sm btn-outline" onClick={() => insertAtCursor("- {selection}\n", true)} title="Liste à puces">
-          • Listes
+        <button type="button" className="btn btn-sm btn-outline rte-btn-icon" onClick={() => insertAtCursor("- {selection}\n", true)} title="Liste à puces">
+          •
         </button>
-        <button type="button" className="btn btn-sm btn-outline" onClick={() => insertAtCursor("1. {selection}\n", true)} title="Liste numérotée">
-          1. Listes
+        <button type="button" className="btn btn-sm btn-outline rte-btn-icon" onClick={() => insertAtCursor("1. {selection}\n", true)} title="Liste numérotée">
+          1.
         </button>
       </div>
       <textarea
@@ -99,11 +99,16 @@ export function RichTextEditor({ value, onChange, className }: RichTextEditorPro
           direction: "ltr",
           textAlign: "left",
           fontFamily: "inherit",
-          fontSize: "0.95rem",
+          fontSize: "1rem",
           lineHeight: "1.6",
           whiteSpace: "pre-wrap",
           overflowY: "auto",
           resize: "vertical",
+          background: "transparent",
+          border: "none",
+          outline: "none",
+          color: "var(--color-text-main)",
+          padding: 0,
         }}
       />
     </div>

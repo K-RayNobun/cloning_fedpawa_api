@@ -22,7 +22,6 @@ import {
   FiMail,
   FiTrash2,
   FiSearch,
-  FiMoreVertical,
 } from "react-icons/fi";
 import { RichTextEditor } from "./RichTextEditor";
 import {
@@ -94,6 +93,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
   const [detail, setDetail] = useState<MailDetail | null>(null);
   const [detailDemo, setDetailDemo] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState<string | null>(null);
 
   // ---------- États de liste ----------
   const [filtre, setFiltre] = useState<"" | "non_lus">("");
@@ -144,6 +144,34 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
   const [formSujet, setFormSujet] = useState("");
   const [formTexte, setFormTexte] = useState("");
   const [formPiecesJointes, setFormPiecesJointes] = useState<File[]>([]);
+  const [dirty, setDirty] = useState(false);
+  const [characterCount, setCharacterCount] = useState(0);
+
+  // Détecte les modifications non sauvées lors d'une rédaction (nouveau / réponse / transfert)
+  useEffect(() => {
+    let d = false;
+    if (view === "nouveau") {
+      d = Boolean(formDest || formCopie.length > 0 || formSujet || formTexte || formPiecesJointes.length > 0);
+    } else if (view === "repondre") {
+      d = Boolean(replyDraft.sujet || replyDraft.corps);
+    } else if (view === "transfert") {
+      d = Boolean(transfertDest || transfertSujet || transfertCorps);
+    }
+    setDirty(d);
+    setCharacterCount((view === "nouveau" ? formTexte : view === "repondre" ? replyDraft.corps : transfertCorps).length);
+  }, [view, formDest, formCopie, formSujet, formTexte, formPiecesJointes, replyDraft, transfertDest, transfertSujet, transfertCorps]);
+
+  // Empêche la fermeture accidentelle de l'onglet si une rédaction est en cours
+  useEffect(() => {
+    const onBeforeUnload = (e: Event) => {
+      if (dirty) {
+        e.preventDefault();
+        (e as any).returnValue = "";
+      }
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [dirty]);
 
   // ---------- États création catégorie ----------
   const [nouvelleCategorie, setNouvelleCategorie] = useState<{ nom: string; couleur: string }>({ nom: "", couleur: "#1a73e8" });
@@ -448,6 +476,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
   };
 
   const annulerNouveau = () => {
+    if (dirty && !window.confirm("Vous avez des modifications non enregistrées. Quitter quand même ?")) return;
     setView("liste");
   };
 
@@ -482,6 +511,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
   };
 
   const annulerReponse = () => {
+    if (dirty && !window.confirm("Vous avez des modifications non enregistrées. Quitter quand même ?")) return;
     setReplyingTo(null);
     setView("detail");
   };
@@ -516,6 +546,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
   };
 
   const annulerTransfert = () => {
+    if (dirty && !window.confirm("Vous avez des modifications non enregistrées. Quitter quand même ?")) return;
     setTransfertDest("");
     setTransfertSujet("");
     setTransfertCorps("");
@@ -550,12 +581,18 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
     setSelectedMailId(id);
     setDetailLoading(true);
     setDetail(null);
+    setDetailError(null);
+    setView("detail");
     adminFetchMail(id)
       .then((d) => {
         setDetail(d);
         setDetailDemo(Boolean((d as { demo?: boolean }).demo));
+        if (!d.lu) void marquerLu(d.id);
       })
-      .catch(() => setError(t.loadError))
+      .catch(() => {
+        setDetailError("Impossible d'afficher le contenu de ce mail.");
+        setDetail(null);
+      })
       .finally(() => setDetailLoading(false));
   };
 
@@ -563,6 +600,8 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
     setDetail(null);
     setDetailDemo(false);
     setSelectedMailId(null);
+    setDetailError(null);
+    setView("liste");
   };
 
   const appliquerLuLocal = (id: number) => {
@@ -899,8 +938,8 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
 
       {/* ============== CONTENU PRINCIPAL ============== */}
       <main className="mail-main">
-        {/* Barre de recherche centrale */}
-        <div className="mail-search-bar">
+        {/* Barre de recherche centrale (masquée en mode rédaction) */}
+        {view !== "nouveau" && (
           <div className="mail-search-wrapper">
             <span className="mail-search-icon"><FiSearch size={18} /></span>
             <input
@@ -913,13 +952,11 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
               onBlur={() => setSearchFocused(false)}
             />
           </div>
-          <button className="mail-search-filters" title="Filtres avancés" onClick={() => setFiltersOpen(!filtersOpen)}>
-            <FiMoreVertical size={18} />
-          </button>
-        </div>
+        )}
 
         {/* Onglets catégories (dynamiques depuis l'API) */}
-        <div className="mail-tabs">
+        {view === "liste" && (
+          <div className="mail-tabs">
           {(Array.isArray(categories) ? categories : []).map((categorie) => {
             const isDefault = defaultCategoryId === categorie.id;
             const isDragging = draggingCategoryId === categorie.id;
@@ -993,6 +1030,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
             + Créer une catégorie
           </button>
         </div>
+        )}
 
         {/* Modal création catégorie */}
         {creerCategorieOuvert && (
@@ -1089,30 +1127,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
           </div>
         )}
 
-        {/* Filtres rapides */}
-        {view === "liste" && (
-          <div className="mail-filters">
-            <label>
-              <input
-                type="checkbox"
-                checked={filtre === "non_lus"}
-                onChange={(e) => setFiltre(e.target.checked ? "non_lus" : "")}
-              />
-              Non lus uniquement
-            </label>
-            <select
-              className="mail-filter-select"
-              value={page}
-              onChange={(e) => setPage(parseInt(e.target.value, 10))}
-            >
-              {[1, 2, 3, 4, 5].map((p) => (
-                <option key={p} value={p}>
-                  Page {p}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
+
 
         {/* ============== VUE : LISTE DE MAILS ============== */}
         {view === "liste" && !detail && (
@@ -1129,6 +1144,17 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
                   ? `${selectedIds.size} sélectionné${selectedIds.size > 1 ? "s" : ""}`
                   : `${mailsDisplay.length} mail${mailsDisplay.length > 1 ? "s" : ""}`}
               </span>
+              <label className="mail-filter-unread">
+                <input
+                  type="checkbox"
+                  checked={filtre === "non_lus"}
+                  onChange={(e) => setFiltre(e.target.checked ? "non_lus" : "")}
+                />
+                Non lus uniquement
+              </label>
+              {loading && rechercheAppliquee.trim() !== "" && (
+                <span className="mail-success" style={{ fontSize: "0.85rem", marginLeft: 16 }}>🔍 Recherche en cours…</span>
+              )}
               {sendSuccess && <span className="mail-success">{sendSuccess}</span>}
               {sendError && <span className="mail-error">{sendError}</span>}
               {imapSyncing && <span className="mail-success" style={{ fontSize: "0.85rem", marginRight: 8 }}>🔄 Synchro…</span>}
@@ -1211,8 +1237,12 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
               </div>
             )}
 
-            {!loading && resp && mailsDisplay.length === 0 && (
-              <p className="mail-empty">Aucun courriel dans ce dossier.</p>
+            {!loading && mailsDisplay.length === 0 && (
+              <p className="mail-empty">
+                {rechercheAppliquee.trim() !== ""
+                  ? "Aucun courriel trouvé pour cette recherche."
+                  : "Aucun courriel dans ce dossier."}
+              </p>
             )}
 
             {!loading && mailsDisplay.length > 0 && (
@@ -1347,7 +1377,40 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
         )}
 
         {/* ============== VUE : DÉTAIL D'UN MAIL ============== */}
-        {view === "detail" && detail && (
+        {view === "detail" && (
+          <>
+            {detailError && (
+              <div className="mail-detail-section">
+                <div className="mail-detail-header">
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    onClick={fermerDetail}
+                  >
+                    ← Retour
+                  </button>
+                </div>
+                <div
+                  className="mail-detail-body"
+                  style={{ padding: 40, textAlign: "center" }}
+                >
+                  <p className="mail-error">{detailError}</p>
+                  <p style={{ marginTop: 12 }}>
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      onClick={() => {
+                        setDetailError(null);
+                        setView("liste");
+                      }}
+                    >
+                      Retour à la liste
+                    </button>
+                  </p>
+                </div>
+              </div>
+            )}
+            {detail && !detailError && (
           <section className="mail-detail-section">
             <div className="mail-detail-header">
               <button
@@ -1442,14 +1505,19 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
               )}
               {corpsAssaini ? (
                 <div className="mail-detail-content" dangerouslySetInnerHTML={{ __html: corpsAssaini }} />
+              ) : detail.corps_texte ? (
+                <pre className="mail-detail-text">{detail.corps_texte}</pre>
               ) : (
-                <p>{detail.corps_texte || "—"}</p>
+                <p className="mail-detail-empty">Aucun contenu disponible pour ce mail.</p>
               )}
             </div>
-          </section>
-        )}
+                    </section>
+            )}
+          </>
+        )
 
-        {/* ============== VUE : RÉPONDRE ============== */}
+        }
+
         {view === "repondre" && replyingTo !== null && (
           <section className="mail-compose-section">
             <div className="mail-compose-header">
@@ -1554,8 +1622,8 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
         {view === "nouveau" && (
           <section className="mail-compose-section">
             <div className="mail-compose-header">
-              <button type="button" className="btn btn-outline" onClick={annulerNouveau}>
-                ← Retour
+              <button type="button" className="btn btn-outline mail-btn-back" onClick={annulerNouveau} title="Retour">
+                ←
               </button>
               <h1 className="mail-compose-title">Nouveau message</h1>
             </div>
@@ -1569,7 +1637,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
                   className="mail-compose-input"
                   value={formDest}
                   onChange={(e) => setFormDest(e.target.value)}
-                  placeholder="exemple@domaine.com"
+                  placeholder=""
                   required
                 />
               </div>
@@ -1584,10 +1652,10 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
                       .split(",")
                       .map((s) => s.trim())
                       .filter(Boolean);
-                    const emailRegex = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+                    const emailRegex = /^[^\\s@]+@[^\\s@]+\.[^\\s@]+$/;
                     setFormCopie(emails.filter((email) => emailRegex.test(email) || email === ""));
                   }}
-                  placeholder="copie1@domaine.com, copie2@domaine.com"
+                  placeholder=""
                 />
               </div>
               <div className="mail-compose-field">
@@ -1601,10 +1669,13 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
                 />
               </div>
               <div className="mail-compose-field mail-compose-body-field">
-                <label>Corps du message</label>
+                <label className="mail-compose-label-with-pin">
+                  Corps du message
+                </label>
                 <RichTextEditor
                   value={formTexte}
                   onChange={(html) => setFormTexte(html)}
+                  className="mail-compose-input"
                 />
                 <div className="mail-attach-area">
                   <button
@@ -1646,15 +1717,20 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
                 </div>
               </div>
               <div className="mail-compose-actions">
-                <button type="button" className="btn btn-outline" onClick={annulerNouveau}>
+                {characterCount > 0 && (
+                  <span className="mail-compose-counter">
+                    {characterCount} caractère{characterCount > 1 ? "s" : ""}
+                  </span>
+                )}
+                <button type="button" className="btn btn-outline mail-btn-cancel" onClick={annulerNouveau}>
                   Annuler
                 </button>
                 <button type="button" className="btn btn-outline mail-btn-delete" onClick={clearDraft}>
-                  Supprimer le brouillon
+                  SUPPRIMER
                 </button>
                 <button
                   type="submit"
-                  className="btn btn-primary"
+                  className="btn btn-primary mail-btn-send"
                   disabled={busy || !formDest || !formSujet || !formTexte}
                 >
                   {busy ? "Envoi en cours…" : "Envoyer"}

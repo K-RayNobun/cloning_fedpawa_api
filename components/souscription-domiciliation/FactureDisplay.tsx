@@ -1,7 +1,5 @@
 "use client";
 
-import { format } from "date-fns";
-
 export interface FactureDisplayProps {
   numero: string;
   dateStr: string;

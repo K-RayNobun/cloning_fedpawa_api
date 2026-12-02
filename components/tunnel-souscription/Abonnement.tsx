@@ -139,9 +139,9 @@ export default function Abonnement({ locale, service, pack }: { locale?: string;
             </div>
           ) : (
             <div>
-              <input type="file" accept="image/*,.pdf" onChange={e => updateData({idFile:e.target.files[0]})} />
-              <input type="file" accept=".pdf" onChange={e => updateData({statutesFile:e.target.files[0]})} />
-              <input type="file" accept="image/*,.pdf" onChange={e => updateData({domicileFile:e.target.files[0]})} />
+              <input type="file" accept="image/*,.pdf" onChange={e => updateData({idFile:e.target.files?.[0]})} />
+              <input type="file" accept=".pdf" onChange={e => updateData({statutesFile:e.target.files?.[0]})} />
+              <input type="file" accept="image/*,.pdf" onChange={e => updateData({domicileFile:e.target.files?.[0]})} />
             </div>
           )}
           <button className="btn btn-primary" onClick={nextStep}>Suivant</button>

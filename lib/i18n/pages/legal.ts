@@ -17,7 +17,7 @@ export const cguFr: PageDict = {
 
   legalTitle: "Éditeur du site et Prestataire",
   legalText:
-    "FEDPAWA CORPORATE SOLUTIONS SARL, société à responsabilité limitée au capital de 1 000 000 FCFA, immatriculée au Registre du Commerce et du Crédit Mobilier de Douala sous le n° RCCM CM-DLA-01-2026-B13-00767, NIU M09261890362B, siège social : Immeuble Pharmacie de Logpom, Logpom, Douala, Cameroun. Contact : contact@fedpawacorporatesolutions.com — +237 691 70 48 02. Le Prestataire est soumis au droit camerounais et aux Actes Uniformes de l'OHADA ; les signatures électroniques sont régies par la loi n° 2010/012 du 21 décembre 2010 sur la cybersécurité et la cybercriminalité.",
+    "FEDPAWA CORPORATE SOLUTIONS SARL, société à responsabilité limitée, immatriculée au Registre du Commerce et du Crédit Mobilier de Douala sous le n° RCCM CM-DLA-01-2026-B13-00767, NIU M09261890362B, siège social : Immeuble Pharmacie de Logpom, Logpom, Douala, Cameroun. Contact : contact@fedpawa.com — +237 691 70 48 02. Le Prestataire est soumis au droit camerounais et aux Actes Uniformes de l'OHADA ; les signatures électroniques sont régies par la loi n° 2010/012 du 21 décembre 2010 sur la cybersécurité et la cybercriminalité.",
 
   s1Title: "1. Objet et acceptation",
   s1Obj: "Champ d'application des présentes",
@@ -27,7 +27,7 @@ export const cguFr: PageDict = {
   s2Title: "2. Comptes clients",
   s2Obj: "Création, exactitude, sécurité",
   s2Item1: "La création d'un compte requiert des informations exactes et à jour : identité, entreprise, e-mail, téléphone. Le client s'engage à les maintenir à jour.",
-  s2Item2: "Le mot de passe est personnel et confidentiel. Toute activité réalisée via le compte est réputée effectuée par le client. Toute suspicion d'usage frauduleux doit être signalée sans délai à contact@fedpawacorporatesolutions.com.",
+  s2Item2: "Le mot de passe est personnel et confidentiel. Toute activité réalisée via le compte est réputée effectuée par le client. Toute suspicion d'usage frauduleux doit être signalée sans délai à contact@fedpawa.com.",
   s2Item3: "FEDPAWA peut suspendre ou fermer un compte présentant des informations fausses, utilisé à des fins illicites ou contraire aux présentes, après information du client.",
   s2Item4: "Le compte donne accès au suivi des procédures, aux documents KYC, aux courriers numérisés, aux factures et attestations fiscales.",
   s3Title: "3. Souscriptions et commandes",
@@ -63,7 +63,7 @@ export const cguFr: PageDict = {
   s8Item1: "<strong>Propriété intellectuelle :</strong> l'ensemble du site (textes, visuels, logo, structure) est protégé ; toute reproduction non autorisée est interdite. Les documents contractuels remis au client demeurent sa propriété.",
   s8Item2: "<strong>Modifications :</strong> FEDPAWA peut faire évoluer les présentes CGU/CGV ; la version applicable est celle en vigueur à la date de la commande. Les clients sont informés de toute modification substantielle par e-mail ou dans l'espace client, avec préavis raisonnable.",
   s8Item3: "<strong>Droit applicable :</strong> les présentes conditions sont régies par le droit camerounais et, pour les matières qu'elle unifie, par le droit OHADA (Actes Uniformes), la signature électronique étant régie par la loi n° 2010/012 du 21 décembre 2010.",
-  s8Item4: "<strong>Compétence :</strong> après tentative de résolution amiable (réclamation écrite à contact@fedpawacorporatesolutions.com, réponse sous 30 jours), tout litige relève de la compétence exclusive des <strong>tribunaux de Douala</strong>.",
+  s8Item4: "<strong>Compétence :</strong> après tentative de résolution amiable (réclamation écrite à contact@fedpawa.com, réponse sous 30 jours), tout litige relève de la compétence exclusive des <strong>tribunaux de Douala</strong>.",
   s8Item5: "La protection de vos données personnelles est détaillée dans la <a href=\"/politique-confidentialite\" style=\"text-decoration: underline;\">Politique de Confidentialité</a>.",
 };
 
@@ -77,7 +77,7 @@ export const cguEn: PageDict = {
 
   legalTitle: "Publisher and Service Provider",
   legalText:
-    "FEDPAWA CORPORATE SOLUTIONS SARL, a private limited company with a share capital of FCFA 1,000,000, registered with the Douala Trade and Personal Property Credit Register under No. RCCM CM-DLA-01-2026-B13-00767, Taxpayer ID (NIU) M09261890362B, registered office: Pharmacie de Logpom Building, Logpom, Douala, Cameroon. Contact: contact@fedpawacorporatesolutions.com — +237 691 70 48 02. The Service Provider is governed by Cameroonian law and the OHADA Uniform Acts; electronic signatures are governed by Law No. 2010/012 of 21 December 2010 on cybersecurity and cybercriminality.",
+    "FEDPAWA CORPORATE SOLUTIONS SARL, a private limited company, registered with the Douala Trade and Personal Property Credit Register under No. RCCM CM-DLA-01-2026-B13-00767, Taxpayer ID (NIU) M09261890362B, registered office: Pharmacie de Logpom Building, Logpom, Douala, Cameroon. Contact: contact@fedpawa.com — +237 691 70 48 02. The Service Provider is governed by Cameroonian law and the OHADA Uniform Acts; electronic signatures are governed by Law No. 2010/012 of 21 December 2010 on cybersecurity and cybercriminality.",
 
   s1Title: "1. Object and acceptance",
   s1Obj: "Scope of these terms",
@@ -87,7 +87,7 @@ export const cguEn: PageDict = {
   s2Title: "2. Client accounts",
   s2Obj: "Creation, accuracy, security",
   s2Item1: "Creating an account requires accurate, up-to-date information: identity, company, e-mail, phone. The client undertakes to keep it up to date.",
-  s2Item2: "The password is personal and confidential. Any activity carried out through the account is deemed performed by the client. Any suspicion of fraudulent use must be reported without delay to contact@fedpawacorporatesolutions.com.",
+  s2Item2: "The password is personal and confidential. Any activity carried out through the account is deemed performed by the client. Any suspicion of fraudulent use must be reported without delay to contact@fedpawa.com.",
   s2Item3: "FEDPAWA may suspend or close an account holding false information, used for unlawful purposes or in breach of these terms, after informing the client.",
   s2Item4: "The account gives access to procedure tracking, KYC documents, scanned mail, invoices and tax certificates.",
   s3Title: "3. Subscriptions and orders",
@@ -123,7 +123,7 @@ export const cguEn: PageDict = {
   s8Item1: "<strong>Intellectual property:</strong> the entire website (text, visuals, logo, structure) is protected; any unauthorised reproduction is prohibited. Contractual documents delivered to the client remain their property.",
   s8Item2: "<strong>Amendments:</strong> FEDPAWA may update these Terms; the applicable version is the one in force at the order date. Clients are informed of any material change by e-mail or in the client area, with reasonable notice.",
   s8Item3: "<strong>Governing law:</strong> these terms are governed by Cameroonian law and, for the matters it unifies, by OHADA law (Uniform Acts), electronic signature being governed by Law No. 2010/012 of 21 December 2010.",
-  s8Item4: "<strong>Jurisdiction:</strong> after an attempt at amicable resolution (written complaint to contact@fedpawacorporatesolutions.com, reply within 30 days), any dispute falls under the exclusive jurisdiction of the <strong>courts of Douala</strong>.",
+  s8Item4: "<strong>Jurisdiction:</strong> after an attempt at amicable resolution (written complaint to contact@fedpawa.com, reply within 30 days), any dispute falls under the exclusive jurisdiction of the <strong>courts of Douala</strong>.",
   s8Item5: "The protection of your personal data is detailed in the <a href=\"/politique-confidentialite\" style=\"text-decoration: underline;\">Privacy Policy</a>.",
 };
 

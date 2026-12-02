@@ -30,5 +30,5 @@ export const metadata: Metadata = {
 
 export default function TunnelPage() {
   // Audit #2 : garde data-auth="user" (client-side, parité source).
-  return <TunnelGuarded locale="fr" />;
+  return <TunnelGuarded locale="fr" service={undefined} pack={undefined} />;
 }

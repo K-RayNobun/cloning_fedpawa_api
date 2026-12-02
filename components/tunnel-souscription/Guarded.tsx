@@ -14,7 +14,7 @@ import VerificationGateModal from "@/components/verification/VerificationGateMod
 import { useUserPageGuard } from "@/components/dashboard/useUserPageGuard";
 import type { Locale } from "@/lib/i18n";
 
-export default function TunnelGuarded({ locale, service, pack }) {
+export default function TunnelGuarded({ locale, service, pack }: { locale: Locale; service?: string; pack?: string }) {
   const status = useUserPageGuard(locale);
 
   if (status !== "allowed") {
