@@ -628,8 +628,8 @@ export default function SouscriptionNouveauFlux({
       }>(`/api/v1/souscription/${draftId}/approve`, {
         approuve: true,
       });
-      setStep("sign");
-      saveStep("sign");
+      setStep("payment");
+      saveStep("payment");
     } catch (err) {
       setError(
         err instanceof ApiError
