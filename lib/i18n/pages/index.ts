@@ -277,3 +277,53 @@ export const indexEn: PageDict = {
   ctaPrimary: "Subscribe",
   ctaSecondary: "Contact us",
 };
+
+// ============================================================
+// Agrégation des dictionnaires de pages pour i18n.ts
+// ============================================================
+
+import {
+  profilsFr,
+  profilsDiasporaFr,
+  profilsEntrepreneurLocalFr,
+  profilsInvestisseurEtrangerFr,
+  profilsPmeExistanteFr,
+  nosServicesFr,
+  temoignagesFr,
+  faqFr,
+} from "./nouvelles-pages";
+
+import {
+  profilsEn,
+  profilsDiasporaEn,
+  profilsEntrepreneurLocalEn,
+  profilsInvestisseurEtrangerEn,
+  profilsPmeExistanteEn,
+  nosServicesEn,
+  temoignagesEn,
+  faqEn,
+} from "./nouvelles-pages";
+
+export const frPageDicts = {
+  ...indexFr,
+  profils: profilsFr,
+  profils_diaspora: profilsDiasporaFr,
+  profils_entrepreneur_local: profilsEntrepreneurLocalFr,
+  profils_investisseur_etranger: profilsInvestisseurEtrangerFr,
+  profils_pme_existante: profilsPmeExistanteFr,
+  nos_services: nosServicesFr,
+  temoignages: temoignagesFr,
+  faq: faqFr,
+};
+
+export const enPageDicts = {
+  ...indexEn,
+  profils: profilsEn,
+  profils_diaspora: profilsDiasporaEn,
+  profils_entrepreneur_local: profilsEntrepreneurLocalEn,
+  profils_investisseur_etranger: profilsInvestisseurEtrangerEn,
+  profils_pme_existante: profilsPmeExistanteEn,
+  nos_services: nosServicesEn,
+  temoignages: temoignagesEn,
+  faq: faqEn,
+};

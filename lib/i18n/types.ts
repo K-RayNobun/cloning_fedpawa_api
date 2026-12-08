@@ -31,7 +31,15 @@ export type PageSlug =
   | "souscriptionContrats"
   | "souscriptionOapi"
   | "notification_popup"
-  | "generiqueFormulaire";
+  | "generiqueFormulaire"
+  | "profils"
+  | "profils_diaspora"
+  | "profils_entrepreneur_local"
+  | "profils_investisseur_etranger"
+  | "profils_pme_existante"
+  | "nos_services"
+  | "temoignages"
+  | "faq";
 
 /** Contenu propre à une page (clés libres, valeurs texte). */
 export type PageDict = Record<string, string>;

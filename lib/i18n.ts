@@ -16,6 +16,7 @@ export function localePrefix(locale: Locale): string {
 }
 
 // ---------- Shared (header / footer / commun) ----------
+
 export interface SharedDict {
   topBar: { address: string; hours: string };
   nav: {
@@ -133,6 +134,7 @@ const sharedEn: SharedDict = {
 };
 
 // ---------- Dictionnaires par page (types dans lib/i18n/types.ts) ----------
+
 export type { PageSlug, PageDict, PageSlugs } from "./i18n/types";
 import type { PageSlug, PageDict, PageSlugs } from "./i18n/types";
 
@@ -160,6 +162,14 @@ export const frPages: PageSlugs = {
   admin_publications: {},
   admin_mails: {},
   notification_popup: {},
+  profils: {},
+  profils_diaspora: {},
+  profils_entrepreneur_local: {},
+  profils_investisseur_etranger: {},
+  profils_pme_existante: {},
+  nos_services: {},
+  temoignages: {},
+  faq: {},
 };
 
 /** Dictionnaires EN par page — vides en vague A (remplis par vagues B/C/D). */

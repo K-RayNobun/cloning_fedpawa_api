@@ -28,6 +28,10 @@ export interface RouteMap {
   verificationEmail: string;
   paymentLink: (token: string) => string;
   signatureLink: (token: string) => string;
+  profils: string;
+  nosServices: string;
+  temoignages: string;
+  faq: string;
 }
 
 /** Routes FR (racine). */
@@ -54,6 +58,10 @@ export const frRoutes: RouteMap = {
   verificationEmail: "/verification-email",
   paymentLink: (token: string) => `/souscription-nouveau-flux/paiement/${token}`,
   signatureLink: (token: string) => `/souscription-nouveau-flux/signature/${token}`,
+  profils: "/profils",
+  nosServices: "/nos-services",
+  temoignages: "/temoignages",
+  faq: "/faq",
 };
 
 /** Routes EN (miroir sous /en). */
@@ -81,6 +89,10 @@ export const enRoutes: RouteMap = {
   verificationEmail: "/en/verification-email",
   paymentLink: (token: string) => `/en/souscription-nouveau-flux/paiement/${token}`,
   signatureLink: (token: string) => `/en/souscription-nouveau-flux/signature/${token}`,
+  profils: "/en/profils",
+  nosServices: "/en/nos-services",
+  temoignages: "/en/temoignages",
+  faq: "/en/faq",
 };
 
 /** Routes pour une locale. */
