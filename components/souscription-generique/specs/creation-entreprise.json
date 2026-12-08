@@ -2,6 +2,7 @@
   "serviceId": "creation-entreprise",
   "serviceName": "Création d'Entreprise",
   "endpoint": "/api/v1/souscription/creation-entreprise",
+  "priceFixedFCFA": 100000,
   "priceLabel": "Création d'entreprise — Constitution juridique",
   "contract": true,
   "hideStepper": false,
