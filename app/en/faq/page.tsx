@@ -1,24 +1,51 @@
 // ============================================================
-// FEDPAWA — Page /en/faq (EN)
+// FEDPAWA — Page /en/faq (EN) — données depuis API Laravel
 // ============================================================
 import type { Metadata } from "next";
 import { getPageDictionary } from "@/lib/i18n";
 import Hero from "@/components/ui/Hero";
 
-const FAQ_ITEMS = [
-  { theme: "Domiciliation", q: "What is company domiciliation?", a: "It allows you to set up your company's registered office at an established business address - here, in the heart of Logpom in Douala - without renting a dedicated office." },
-  { theme: "Domiciliation", q: "How much does domiciliation cost at FEDPAWA?", a: "Our grid includes several formulas adapted to your needs. The detailed quote is provided before any commitment, without hidden fees." },
-  { theme: "Domiciliation", q: "Can I create my company while domiciled with you?", a: "Yes. The domiciliation certificate is precisely one of the documents required for registration. We combine domiciliation and formation in a single journey, with a single quote." },
-  { theme: "Création d'entreprise", q: "Which legal form to choose: SARL, SA or other?", a: "The choice depends on the number of partners, the capital, the targeted taxation and the desired level of liability." },
-  { theme: "Création d'entreprise", q: "How long does it take to create my company?", a: "The time depends on the registry and the completeness of your documents; the client area shows progress in real time." },
-  { theme: "Création d'entreprise", q: "Can I create my company without coming to Cameroon?", a: "Yes: electronic signature of mandates and articles of association, file handled remotely, follow-up in the client area." },
-  { theme: "Fiscalité", q: "Can FEDPAWA handle my accounting and declarations?", a: "The tax offer covers bookkeeping, periodic declarations and assistance in case of audit." },
-  { theme: "OAPI", q: "Why go through OAPI rather than a national filing?", a: "OAPI groups 17 member countries including Cameroon: a single filing protects your right across the entire area." },
-  { theme: "OAPI", q: "How long does trademark protection last?", a: "Trademark protection under OAPI lasts 10 years, renewable. We follow the deadlines for you and alert you before each renewal." },
-  { theme: "Diaspora", q: "Do I absolutely need a local partner in Cameroon?", a: "Depending on the legal form and sector of activity, a local partner may be required." },
-  { theme: "Espace client", q: "How to track my file online?", a: "Every completed step is recorded in your client area: file status, documents to send, mail received, certificates available for download." },
-  { theme: "Espace client", q: "Are my documents secure?", a: "Personal access protected by authentication, encrypted transmission, secure hosting." },
-];
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+
+interface FaqItem {
+  theme: string;
+  q: string;
+  a: string;
+}
+
+interface FaqResponse {
+  faqs: FaqItem[];
+}
+
+async function fetchFaq(): Promise<FaqItem[]> {
+  try {
+    const res = await fetch(`${API_URL}/api/v1/faq`, {
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error(`API ${res.status}`);
+    const data = (await res.json()) as FaqResponse;
+    return data.faqs;
+  } catch {
+    return [
+      {
+        theme: "Domiciliation",
+        q: "What is company domiciliation?",
+        a: "It allows you to set up your company's registered office at an established business address - here, in the heart of Logpom in Douala - without renting a dedicated office.",
+      },
+      {
+        theme: "Domiciliation",
+        q: "How much does domiciliation cost at FEDPAWA?",
+        a: "Our grid includes several formulas adapted to your needs. The detailed quote is provided before any commitment, without hidden fees.",
+      },
+      {
+        theme: "Création d'entreprise",
+        q: "Can I create my company without coming to Cameroon?",
+        a: "Yes: electronic signature of mandates and articles of association, file handled remotely, follow-up in the client area.",
+      },
+    ];
+  }
+}
 
 export const metadata: Metadata = {
   title: { absolute: "Frequently asked questions | FEDPAWA Corporate Solutions" },
@@ -33,11 +60,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function FAQPage() {
+export default async function FAQPage() {
   const locale = "en";
   const t = getPageDictionary(locale, "faq");
+  const faqs = await fetchFaq();
 
-  const themes = [...new Set(FAQ_ITEMS.map((f) => f.theme))];
+  const themes = [...new Set(faqs.map((f) => f.theme))];
 
   return (
     <div className="faq-page">
@@ -55,14 +83,14 @@ export default function FAQPage() {
         </div>
       </section>
       <section className="faq-themes">
-        {themes.map((theme, ti) => {
-          const items = FAQ_ITEMS.filter((f) => f.theme === theme);
+        {themes.map((theme) => {
+          const items = faqs.filter((f) => f.theme === theme);
           return (
             <section key={theme} className="faq-theme-section">
               <h3 className="faq-theme-title">{theme}</h3>
               <div className="faq-items">
-                {items.map((item, ii) => (
-                  <div key={ti + "-" + ii} className="faq-item">
+                {items.map((item) => (
+                  <div key={item.q} className="faq-item">
                     <div className="faq-question">{item.q}</div>
                     <div className="faq-answer">{item.a}</div>
                   </div>
@@ -91,7 +119,7 @@ export default function FAQPage() {
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "FAQPage",
-            "mainEntity": FAQ_ITEMS.map((item) => ({
+            "mainEntity": faqs.map((item) => ({
               "@type": "Question",
               "name": item.q,
               "acceptedAnswer": {

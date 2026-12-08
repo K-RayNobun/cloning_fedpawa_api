@@ -1,41 +1,79 @@
 // ============================================================
-// FEDPAWA — Page /temoignages (FR)
+// FEDPAWA — Page /temoignages (FR) — données depuis API Laravel
 // ============================================================
 import type { Metadata } from "next";
 import { getPageDictionary } from "@/lib/i18n";
 import Hero from "@/components/ui/Hero";
 
-const TÉMOINS = [
-  {
-    citation: "« FEDPAWA a géré toute ma création d'entreprise à distance depuis mon poste en France. En trois semaines, j'avais mon RC et mon IFU. »",
-    signature: "Jean M., Paris — badge diaspora",
-  },
-  {
-    citation: "« Grâce à FEDPAWA, mon commerce a une adresse crédible à Douala. Mes factures sont enfin professionnelles. »",
-    signature: "Sarah K., Douala — badge local",
-  },
-  {
-    citation: "« Le dépôt de ma marque OAPI a été fait rapidement et sans erreur. Je suis sereine pour l'expansion de mes produits. »",
-    signature: "Amina S., Bruxelles — badge investisseur",
-  },
-  {
-    citation: "« La domiciliation et la gestion du courrier nous font gagner un temps précieux chaque mois. »",
-    signature: "David L., PME Cameroun — badge PME",
-  },
-];
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
-const ETUDES = [
-  {
-    contexte: "Ingénieur informatique à Lyon, souhaitait une SARL de conseil à Douala sans quitter son poste.",
-    besoin: "Création sans déplacement, délai cible, compte bancaire prêt à l'emploi, adresse crédible.",
-    reponse: "Parcours diaspora complet : statuts préparés et signés à distance, immatriculation suivie au greffe, domiciliation Logpom, espace client activé dès la première semaine.",
-    resultat: "Délai réel : 3 semaines. Livrables remis. Facturation en cours, compte bancaire ouvert.",
-  },
-];
+interface Temoignage {
+  citation: string;
+  signature: string;
+  profil: string;
+}
+
+interface Chiffre {
+  valeur: string;
+  label: string;
+}
+
+interface TemoignagesResponse {
+  chiffres: Chiffre[];
+  temoignages: Temoignage[];
+}
+
+async function fetchTemoignages(): Promise<TemoignagesResponse> {
+  try {
+    const res = await fetch(`${API_URL}/api/v1/temoignages`, {
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error(`API ${res.status}`);
+    return (await res.json()) as TemoignagesResponse;
+  } catch {
+    // Dégradation gracieuse : données statiques si l'API est indisponible
+    return {
+      chiffres: [
+        { valeur: "0", label: "entreprises accompagnées" },
+        { valeur: "0", label: "pays d'origine des clients" },
+        { valeur: "0", label: "délai moyen de création (jours)" },
+        { valeur: "0", label: "taux de satisfaction" },
+      ],
+      temoignages: [
+        {
+          citation:
+            "« FEDPAWA a géré toute ma création d'entreprise à distance depuis mon poste en France. En trois semaines, j'avais mon RC et mon IFU. »",
+          signature: "Jean M., Paris — Diaspora",
+          profil: "diaspora",
+        },
+        {
+          citation:
+            "« Grâce à FEDPAWA, mon commerce a une adresse crédible à Douala. Mes factures sont enfin professionnelles. »",
+          signature: "Sarah K., Douala — Local",
+          profil: "local",
+        },
+        {
+          citation:
+            "« Le dépôt de ma marque OAPI a été fait rapidement et sans erreur. Je suis sereine pour l'expansion de mes produits. »",
+          signature: "Amina S., Bruxelles — Investisseur",
+          profil: "investisseur",
+        },
+        {
+          citation:
+            "« La domiciliation et la gestion du courrier nous font gagner un temps précieux chaque mois. »",
+          signature: "David L., Cameroun — PME",
+          profil: "pme",
+        },
+      ],
+    };
+  }
+}
 
 export const metadata: Metadata = {
   title: { absolute: "Avis clients et études de cas | FEDPAWA" },
-  description: "Ils ont créé ou développé leur entreprise au Cameroun avec FEDPAWA : témoignages vérifiables et résultats concrets.",
+  description:
+    "Ils ont créé ou développé leur entreprise au Cameroun avec FEDPAWA : témoignages vérifiables et résultats concrets.",
   alternates: {
     canonical: "https://www.fedpawa.com/temoignages",
     languages: {
@@ -46,9 +84,10 @@ export const metadata: Metadata = {
   },
 };
 
-export default function TemoignagesPage() {
+export default async function TemoignagesPage() {
   const locale = "fr";
   const t = getPageDictionary(locale, "temoignages");
+  const data = await fetchTemoignages();
 
   return (
     <>
@@ -64,12 +103,7 @@ export default function TemoignagesPage() {
       {/* B1 - Chiffres clés */}
       <section style={{ padding: "48px 20px", background: "#F8F7F4" }}>
         <div style={{ maxWidth: "1000px", margin: "0 auto", display: "flex", gap: "32px", justifyContent: "center", flexWrap: "wrap" }}>
-          {[
-            { valeur: t.chiffre1 || "0", label: t.chiffre1Label || "entreprises accompagnées" },
-            { valeur: t.chiffre2 || "0", label: t.chiffre2Label || "pays d'origine des clients" },
-            { valeur: t.chiffre3 || "0", label: t.chiffre3Label || "délai moyen de création (jours)" },
-            { valeur: t.chiffre4 || "0", label: t.chiffre4Label || "taux de satisfaction" },
-          ].map((c, i) => (
+          {data.chiffres.map((c, i) => (
             <div
               key={i}
               style={{
@@ -111,7 +145,7 @@ export default function TemoignagesPage() {
             flexWrap: "wrap",
           }}
         >
-          {["Tous", t.temoignagesFiltreDiaspora || "Diaspora", t.temoignagesFiltreLocal || "Local", t.temoignagesFiltreInvestisseur || "Investisseur", t.temoignagesFiltrePme || "PME"].map((f, i) => (
+          {[t.temoignagesFiltreDiaspora || "Diaspora", t.temoignagesFiltreLocal || "Local", t.temoignagesFiltreInvestisseur || "Investisseur", t.temoignagesFiltrePme || "PME"].map((f, i) => (
             <button
               key={i}
               style={{
@@ -137,7 +171,7 @@ export default function TemoignagesPage() {
             gap: "24px",
           }}
         >
-          {TÉMOINS.map((tmo, i) => (
+          {data.temoignages.map((tmo, i) => (
             <div
               key={i}
               style={{
@@ -165,55 +199,6 @@ export default function TemoignagesPage() {
               </p>
               <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "#0A1424" }}>
                 {tmo.signature}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* B3 - Études de cas */}
-      <section style={{ padding: "48px 20px" }}>
-        <h2 style={{ fontSize: "1.75rem", fontWeight: 800, textAlign: "center", marginBottom: "32px", color: "#0A1424" }}>
-          {t.etudesTitle || "Études de cas"}
-        </h2>
-        <div
-          style={{
-            maxWidth: "1000px",
-            margin: "0 auto",
-          }}
-        >
-          {ETUDES.map((ec, i) => (
-            <div
-              key={i}
-              style={{
-                display: "flex",
-                gap: "32px",
-                background: "#fff",
-                border: "1px solid #E2DDD5",
-                borderRadius: 12,
-                overflow: "hidden",
-                marginBottom: "24px",
-              }}
-            >
-              <div style={{ flex: 1, padding: "24px" }}>
-                <h3 style={{ fontSize: "1.1rem", fontWeight: 700, color: "#0A1424", marginBottom: "8px" }}>
-                  Contexte
-                </h3>
-                <p style={{ fontSize: "0.9rem", color: "#374151", marginBottom: "16px" }}>{ec.contexte}</p>
-                <h3 style={{ fontSize: "1.1rem", fontWeight: 700, color: "#0A1424", marginBottom: "8px" }}>
-                  Besoin
-                </h3>
-                <p style={{ fontSize: "0.9rem", color: "#374151", marginBottom: 0 }}>{ec.besoin}</p>
-              </div>
-              <div style={{ flex: 1, padding: "24px", background: "#F3F1EC" }}>
-                <h3 style={{ fontSize: "1.1rem", fontWeight: 700, color: "#0A1424", marginBottom: "8px" }}>
-                  Réponse FEDPAWA
-                </h3>
-                <p style={{ fontSize: "0.9rem", color: "#374151", marginBottom: "16px" }}>{ec.reponse}</p>
-                <h3 style={{ fontSize: "1.1rem", fontWeight: 700, color: "#0A1424", marginBottom: "8px" }}>
-                  Résultat
-                </h3>
-                <p style={{ fontSize: "0.9rem", color: "#374151", fontWeight: 700, margin: 0 }}>{ec.resultat}</p>
               </div>
             </div>
           ))}
