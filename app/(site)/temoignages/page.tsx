@@ -4,6 +4,7 @@
 import type { Metadata } from "next";
 import { getPageDictionary } from "@/lib/i18n";
 import Hero from "@/components/ui/Hero";
+import BreadcrumbJsonLd from "@/components/ui/BreadcrumbJsonLd";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -91,6 +92,12 @@ export default async function TemoignagesPage() {
 
   return (
     <>
+      <BreadcrumbJsonLd
+        items={[
+          { label: "Accueil", href: "/" },
+          { label: "Témoignages", href: "/temoignages" },
+        ]}
+      />
       <Hero
         locale={locale}
         eyebrow={t.heroTitle || "Avis clients"}

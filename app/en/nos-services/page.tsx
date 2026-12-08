@@ -4,6 +4,7 @@
 import type { Metadata } from "next";
 import { getPageDictionary } from "@/lib/i18n";
 import Hero from "@/components/ui/Hero";
+import BreadcrumbJsonLd from "@/components/ui/BreadcrumbJsonLd";
 
 const SERVICES = [
   {
@@ -60,6 +61,12 @@ export default function NosServicesPage() {
 
   return (
     <>
+      <BreadcrumbJsonLd
+        items={[
+          { label: "Home", href: "/en" },
+          { label: "Our services", href: "/en/nos-services" },
+        ]}
+      />
       <Hero
         locale={locale}
         eyebrow={t.heroTitle || "Our services"}
