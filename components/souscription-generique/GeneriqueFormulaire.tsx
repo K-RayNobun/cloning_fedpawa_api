@@ -1127,7 +1127,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                   </p>
                 </div>
 
-                <form id="generiqueForm" onSubmit={handleSubmit} noValidate>
+                <form id="generiqueForm" onSubmit={handleSubmit}>
                   <style>{`
                     .tunnel-step-content:not(.active) { display: none !important; }
                     .tunnel-step-content.active { display: block !important; }
@@ -1213,6 +1213,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                                   required={fieldRequired}
                                   placeholder={field.placeholder}
                                   value={form[field.name] || ""}
+                                  min={field.type === "number" ? "0" : undefined}
                                   onChange={(e) => set(field.name, e.target.value)}
                                 />
                               )}
