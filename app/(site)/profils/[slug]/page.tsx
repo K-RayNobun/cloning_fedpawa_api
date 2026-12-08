@@ -307,8 +307,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ProfilPage({ params }: { params: { slug: string } }) {
-  const { slug } = params;
+export default async function ProfilPage({ params }: { params: { slug: string } }) {
+  const { slug } = await params;
   const data = PROFILS_DATA[slug];
 
   if (!data) {
