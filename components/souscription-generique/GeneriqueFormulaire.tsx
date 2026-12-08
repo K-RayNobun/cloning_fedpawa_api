@@ -275,6 +275,7 @@ interface DropzoneGenProps {
   field: FileDropzoneSpec;
   file: File | null | undefined;
   onFileChange: (file: File) => void;
+  onReject?: (message: string) => void;
   dragOver: string | null;
   onDragOver: (id: string) => void;
   onDragLeave: () => void;
@@ -306,8 +307,15 @@ function DropzoneGen({
       onDrop={(e) => {
         e.preventDefault();
         onDragLeave();
-        if (e.dataTransfer.files.length)
+        if (e.dataTransfer.files.length) {
+          const file = e.dataTransfer.files[0];
+          const err = validateFile(file, field.accept);
+          if (err) {
+            onReject?.(err);
+            return;
+          }
           onDrop(e.dataTransfer.files);
+        }
       }}
       style={{ cursor: "pointer" }}
     >
@@ -328,8 +336,15 @@ function DropzoneGen({
         hidden
         accept={field.accept}
         onChange={(e) => {
-          if (e.target.files?.length)
-            onFileChange(e.target.files[0]);
+          if (e.target.files?.length) {
+            const file = e.target.files[0];
+            const err = validateFile(file, field.accept);
+            if (err) {
+              onReject?.(err);
+              return;
+            }
+            onFileChange(file);
+          }
         }}
       />
     </div>
@@ -365,6 +380,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
   const [form, setForm] = useState<Record<string, any>>(emptyState(spec));
   const [errors, setErrors] = useState<string[]>([]);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+  const [apiError, setApiError] = useState<string | null>(null);
   const [showSuccess, setShowSuccess] = useState(false);
   const [smartModal, setSmartModal] = useState<"closed" | "open" | "blocked">("closed");
   const [savedDraft, setSavedDraft] = useState<any | null>(null);
@@ -671,6 +687,52 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
     return (field.name === "rccm" || field.name === "niu") && !!spec.rccmNiuConditional;
   }
 
+  // ---------- Token CSRF (cookie XSRF-TOKEN de Laravel Sanctum) ----------
+  function getCsrfToken(): string | null {
+    if (typeof document === "undefined") return null;
+    const match = document.cookie.match(/(?:^|; *)XSRF-TOKEN=([^;]*)/);
+    return match ? decodeURIComponent(match[1]) : null;
+  }
+
+  // ---------- Normalisation téléphone (format Cameroun +237) ----------
+  function normalizeTelephone(value: string): string {
+    if (!value) return value;
+    let s = value.replace(/\s/g, "").replace(/-/g, "");
+    if (s.startsWith("+237")) return s;
+    if (s.startsWith("237")) return "+" + s;
+    if (s.startsWith("0")) return "+237" + s.slice(1);
+    return s;
+  }
+
+  // ---------- Validation fichier côté client (taille + MIME) ----------
+  const MAX_FILE_SIZE = 8 * 1024 * 1024; // 8 Mo
+
+  function validateFile(file: File, accept: string): string | null {
+    if (file.size > MAX_FILE_SIZE) {
+      return `Le fichier "${file.name}" est trop lourd (max 8 Mo).`;
+    }
+    const acceptTypes = accept
+      .split(",")
+      .map((t) => t.trim().toLowerCase())
+      .filter(Boolean);
+    if (acceptTypes.length === 0) return null;
+    const mime = file.type.toLowerCase();
+    const nameLower = file.name.toLowerCase();
+    const matches = acceptTypes.some((t) => {
+      if (t.startsWith(".")) {
+        return nameLower.endsWith(t);
+      }
+      if (t.endsWith("/*")) {
+        return mime.startsWith(t.slice(0, -1));
+      }
+      return mime === t;
+    });
+    if (!matches) {
+      return `Le fichier "${file.name}" n'a pas un type accepté (${accept}).`;
+    }
+    return null;
+  }
+
   function validateFinal(): string[] {
     const allErrs: string[] = [];
     spec.steps.forEach((s) => {
@@ -687,6 +749,27 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
         if (!form[k]) allErrs.push(`Veuillez cocher ${k}`);
       });
     }
+
+    // --- Validations croisées (spécifiques à certains services) ---
+    // Création d'entreprise : capital social >= apports en numéraire
+    if (form.capital != null && form.apportsNumeraires != null) {
+      const capital = parseFloat(String(form.capital).replace(/\s/g, ""));
+      const apports = parseFloat(String(form.apportsNumeraires).replace(/\s/g, ""));
+      if (!isNaN(capital) && !isNaN(apports) && capital < apports) {
+        allErrs.push("Le capital social doit être supérieur ou égal au montant des apports en numéraire.");
+      }
+    }
+    // OAPI : date de première utilisation <= aujourd'hui
+    if (form.datePremiereUtilisation) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const dateUtil = new Date(form.datePremiereUtilisation);
+      dateUtil.setHours(0, 0, 0, 0);
+      if (dateUtil > today) {
+        allErrs.push("La date de première utilisation ne peut pas être postérieure à aujourd'hui.");
+      }
+    }
+
     return [...new Set(allErrs)];
   }
 
@@ -791,6 +874,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
       return;
     }
     setErrors([]);
+    setApiError(null);
 
     if (form.noImmat) {
       console.log("[BLOCAGE 2] NO IMMAT :", {
@@ -846,6 +930,12 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
       delete payload.files;
       delete payload.options;
       Object.assign(payload, uploadedFiles);
+
+      // Normaliser le téléphone avant envoi
+      if (payload.telephone) payload.telephone = normalizeTelephone(payload.telephone);
+      // Token CSRF (cookie XSRF-TOKEN de Laravel Sanctum)
+      const csrfToken = getCsrfToken();
+      if (csrfToken) payload._token = csrfToken;
 
       // ALERTE DEBUG : afficher les données sensibles avant envoi
       const debugPayload = { ...payload };
@@ -997,7 +1087,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
           "reponse backend (/souscription) COMPLÈTE (sans troncature): " + JSON.stringify(res);
         if (DEBUG_ENABLED) setDebugDialogOpen(true);
         setDebugDialog(prev => [...(prev || []), { title: "BLOCAGE 5 — REPONSE API ERREUR", message: bloc5Msg }]);
-        setErrors([res.message || "Erreur lors de la soumission"]);
+        setApiError(res.message || "Erreur lors de la soumission");
       }
     } catch (err: any) {
       console.log("[BLOCAGE 6] EXCEPTION :", {
@@ -1019,7 +1109,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
         verif.requestGate();
         return;
       }
-      setErrors(["Erreur réseau lors de la soumission"]);
+      setApiError("Erreur réseau lors de la soumission");
     }
   };
 
@@ -1055,6 +1145,10 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                 style={{ width: `${((step - 1) / Math.max(TOTAL_STEPS - 1, 1)) * 100}%` }}
               />
             </div>
+          </div>
+          {/* Compteur d'étape : "Étape 3 sur 6" */}
+          <div className="step-counter" style={{ marginBottom: 10, fontSize: "0.85rem", color: "var(--color-text-muted)", fontWeight: 600, textAlign: "center" }}>
+            {t.stepCounter || "Étape"} {step} {t.stepOf || "sur"} {TOTAL_STEPS}
           </div>
           <div className="progress-container">
             <div className="progress-line">
@@ -1132,6 +1226,13 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                     .tunnel-step-content:not(.active) { display: none !important; }
                     .tunnel-step-content.active { display: block !important; }
                   `}</style>
+                  {/* Zone d'affichage des erreurs API (distincte des erreurs de validation) */}
+                  {apiError && (
+                    <div id="api-error" className="form-errors" style={{ display: "block", marginBottom: 20, padding: 14, background: "#fdecea", border: "1px solid #e74c3c", borderRadius: 8, color: "#c0392b" }}>
+                      <strong style={{ display: "block", marginBottom: 6 }}>⚠ Erreur API :</strong>
+                      <span style={{ display: "block" }}>{apiError}</span>
+                    </div>
+                  )}
                   {spec.steps.map((stepDef) => (
                     <div
                       key={stepDef.id}
@@ -1233,6 +1334,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                             onFileChange={(f) =>
                               set("files", { ...form.files, [file.id]: f })
                             }
+                            onReject={(msg) => setErrors([msg])}
                             dragOver={dragOver}
                             onDragOver={setDragOver}
                             onDragLeave={() => setDragOver(null)}
@@ -1575,7 +1677,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                             <tbody>
                               <tr>
                                 <td style={{ padding: 10, borderBottom: "1px solid var(--color-border)" }}>
-                                  {currentPack ? currentPack.label + " — " + spec.invoiceDetail.serviceLine : spec.invoiceDetail.serviceLine} ({form.periodicite || "mensuel"})
+                                  {currentPack ? currentPack.label + " — " + spec.invoiceDetail.serviceLine : spec.invoiceDetail.serviceLine}{form.periodicite ? ` (${form.periodicite})` : ""}
                                 </td>
                                 <td style={{ textAlign: "right", padding: 10, borderBottom: "1px solid var(--color-border)" }}>
                                   {fmtFCFA(totalPrice)}
@@ -1746,7 +1848,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                               <tbody>
                                 <tr>
                                   <td style={{ padding: 10, borderBottom: "1px solid var(--color-border)" }}>
-                                    {currentPack ? currentPack.label + " — " + spec.invoiceDetail.serviceLine : spec.invoiceDetail.serviceLine} ({form.periodicite || "mensuel"})
+                                    {currentPack ? currentPack.label + " — " + spec.invoiceDetail.serviceLine : spec.invoiceDetail.serviceLine}{form.periodicite ? ` (${form.periodicite})` : ""}
                                   </td>
                                   <td style={{ textAlign: "right", padding: 10, borderBottom: "1px solid var(--color-border)" }}>
                                     {fmtFCFA(totalPrice)}
@@ -1831,7 +1933,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                 )}
                 <div style={{ display: "flex", justifyContent: "space-between", padding: "6px 0" }}>
                   <span>Périodicité</span>
-                  <span>{form.periodicite || "mensuel"}</span>
+                  <span>{form.periodicite || "—"}</span>
                 </div>
                 <div style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", fontWeight: 700 }}>
                   <span>Total</span>

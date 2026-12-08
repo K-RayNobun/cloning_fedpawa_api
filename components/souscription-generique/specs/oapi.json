@@ -17,7 +17,7 @@
       "fields": [
         { "name": "typeActif", "label": "Type d'actif", "type": "select", "placeholder": "Sélectionner le type d'actif", "required": true, "errorRequired": "Le type d'actif est requis", "options": [ "Marque", "Logo", "Logiciel", "Dessin et Modèle", "Brevet" ] },
         { "name": "nomActif", "label": "Nom de la marque/logo", "type": "text", "placeholder": "Ex: FEDPAWA App", "required": true, "errorRequired": "Le nom de la marque/logo est requis" },
-        { "name": "classeNice", "label": "Classe de Nice", "type": "text", "placeholder": "Ex: Classe 35, 42", "required": true, "errorRequired": "La classe de Nice est requise" },
+        { "name": "classeNice", "label": "Classe de Nice", "type": "text", "placeholder": "Ex: 35, 42", "required": true, "pattern": "^[0-9]+(\\s*,\\s*[0-9]+)*$", "errorRequired": "La classe de Nice est requise", "errorPattern": "Format de classe de Nice invalide (ex: 35, 42)" },
         { "name": "descriptionProduits", "label": "Description des produits/services", "type": "textarea", "placeholder": "Décrivez les produits ou services concernés.", "required": true, "errorRequired": "La description des produits/services est requise", "rows": 4 }
       ]
     },
