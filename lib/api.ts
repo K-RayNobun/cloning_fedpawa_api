@@ -54,8 +54,7 @@ async function parseBody(response: Response): Promise<unknown> {
   }
 }
 
-/**
- * Helper fetch typé vers l'API Laravel.
+/** Helper fetch typé vers l'API Laravel.
  * - Préfixe NEXT_PUBLIC_API_URL automatiquement (sauf URL absolue).
  * - Sérialise `body` en JSON + Content-Type automatiques.
  * - Rejette ApiError pour toute réponse non-2xx (message serveur si présent).
@@ -100,14 +99,12 @@ export async function apiFetch<T = unknown>(
       | null;
     const message =
       parsed?.message ?? `Erreur API (${response.status} ${response.statusText}).`;
-
     if (
       typeof window !== "undefined" &&
       (window as any).__fedpawaStopLoading
     ) {
       (window as any).__fedpawaStopLoading(method);
     }
-
     throw new ApiError(response.status, message, parsed ?? null);
   }
 
@@ -145,6 +142,21 @@ export function apiPut<T = unknown>(
 }
 
 /** DELETE typé. */
-export function apiDelete<T = unknown>(path: string, init?: ApiInit): Promise<T> {
+export function apiDelete<T = unknown>(
+  path: string,
+  init?: ApiInit,
+): Promise<T> {
   return apiFetch<T>(path, { ...init, method: "DELETE" });
+}
+
+/** Create a subscription draft via the Laravel API. */
+export async function createDraft<T = unknown>(
+  body: Record<string, unknown>,
+  init: Record<string, unknown> = {}
+): Promise<T> {
+  return apiFetch<T>("/api/v1/souscription/draft", {
+    method: "POST",
+    body,
+    ...init,
+  });
 }

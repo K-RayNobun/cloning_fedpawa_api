@@ -55,7 +55,7 @@ const csp = [
 
 const nextConfig: NextConfig = {
   typescript: {
-    ignoreBuildErrors: true,
+    ignoreBuildErrors: false,
   },
   experimental: {},
   // Proxy API local UNIQUEMENT pour l'e2e hors ligne (worker A) :

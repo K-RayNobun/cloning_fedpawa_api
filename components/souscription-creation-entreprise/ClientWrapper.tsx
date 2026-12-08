@@ -6,6 +6,6 @@ const SouscriptionCreation = dynamic(
   { ssr: false, loading: () => <div className="container py-20 text-center">Chargement du formulaire…</div> }
 );
 
-export default function SouscriptionCreationClientWrapper({ locale }: { locale?: string }) {
+export default function SouscriptionCreationClientWrapper({ locale }: { locale?: "fr" | "en" }) {
   return <SouscriptionCreation locale={locale || "fr"} />;
 }

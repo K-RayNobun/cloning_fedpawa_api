@@ -6,6 +6,6 @@ const SouscriptionConseilFiscal = dynamic(
   { ssr: false, loading: () => <div className="container py-20 text-center">Chargement du formulaire…</div> }
 );
 
-export default function SouscriptionConseilFiscalClientWrapper({ locale }: { locale?: string }) {
+export default function SouscriptionConseilFiscalClientWrapper({ locale }: { locale?: "fr" | "en" }) {
   return <SouscriptionConseilFiscal locale={locale || "fr"} />;
 }

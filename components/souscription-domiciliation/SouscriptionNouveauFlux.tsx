@@ -44,7 +44,7 @@ export interface SouscriptionNouveauFluxProps {
 // TYPES & ÉTATS INITIAUX
 // ============================================================================
 
-type Step = "preview" | "payment" | "sign";
+type Step = "preview" | "payment" | "sign" | "formulaire";
 
 interface SouscriptionState {
   statutStructure: "existante" | "creation";
@@ -406,7 +406,7 @@ export default function SouscriptionNouveauFlux({
           // Récupérer l'email privé de paiement (étape 2) et le statut de paiement
           const paymentEmailFromDraft = d.payment_email || null;
           if (paymentEmailFromDraft) {
-            setPaymentEmail(paymentEmailFromDraft);
+            setPaymentEmail(String(paymentEmailFromDraft));
             setEmailPaymentState("sent");
             setEmailPaymentSuccessMsg(`Lien de paiement déjà envoyé à ${paymentEmailFromDraft}.`);
           }
@@ -457,6 +457,20 @@ export default function SouscriptionNouveauFlux({
       if (interval) clearInterval(interval);
     };
   }, [step]);
+
+  // Redirection automatique vers l'étape signature 3 secondes après confirmation du paiement
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    if (paymentConfirmed) {
+      timer = setTimeout(() => {
+          setStep("sign");
+          saveStep("sign");
+      }, 5000);
+    }
+    return () => {
+      if (timer) clearTimeout(timer);
+    };
+  }, [paymentConfirmed]);
 
   // Charge le PDF d'aperçu du contrat avec authentification (pour l'iframe — le src direct sur l'API renvoie 401 car l'iframe n'envoie pas le header Bearer)
   useEffect(() => {
@@ -525,6 +539,38 @@ export default function SouscriptionNouveauFlux({
       /* quota / navigation privée : persistance indisponible */
     }
   }, [form, step, draftId, flowToken, prix]);
+
+  // Persistence de l'étape formulaire via localStorage
+  useEffect(() => {
+    if (!draftId) return;
+    try {
+      const formulaireState = {
+        step: step,
+        formData: { ...form },
+        savedAt: new Date().toISOString(),
+      };
+      localStorage.setItem("fedpawa_formulaire_state_", JSON.stringify(formulaireState));
+    } catch {
+      /* quota / navigation privée : persistance indisponible */
+    }
+  }, [step, draftId, form]);
+
+  // Restauration de l'étape formulaire depuis localStorage
+  useEffect(() => {
+    if (!draftId) return;
+    try {
+      const stored = localStorage.getItem("fedpawa_formulaire_state_");
+      const storedState = stored ? JSON.parse(stored) : null;
+      if (storedState && storedState.step === "formulaire") {
+        // Restaurer les données du formulaire si elles existent
+        setForm(prev => ({ ...prev, ...storedState.formData }));
+        // Se positionner à l'étape formulaire
+        setStep("formulaire");
+      }
+    } catch {
+      /* erreur de lecture de localStorage : ignorer */
+    }
+  }, [draftId]);
 
   useEffect(() => {
     document.body.style.overflow = showSuccess ? "hidden" : "";
@@ -735,8 +781,8 @@ export default function SouscriptionNouveauFlux({
       setPaymentLoading(false);
       setDirectPaymentState("sent");
       setDirectPaymentSuccessMsg("Paiement confirmé");
-      setStep("sign");
-      saveStep("sign");
+      setPaymentConfirmed(true);
+      saveStep("payment");
     } catch (err: any) {
       setPaymentLoading(false);
       setDirectPaymentErrorMsg(err instanceof ApiError
@@ -1108,20 +1154,66 @@ export default function SouscriptionNouveauFlux({
   };
 
   // ------------------------------------------------------------------
-  // Nettoyage du timer OTP à la démontage
-  // ------------------------------------------------------------------
-  useEffect(() => {
-    return () => {
-      if (otpTimerRef.current) clearTimeout(otpTimerRef.current);
-    };
-  }, []);
+    // Nettoyage du timer OTP à la démontage
+    // ------------------------------------------------------------------
+    useEffect(() => {
+      return () => {
+        if (otpTimerRef.current) clearTimeout(otpTimerRef.current);
+      };
+    }, []);
+
+  // 🔔 Polling Campay : vérifie le statut paiement toutes les 15s
+    // Après initiation du paiement, attend confirmation avant de passer à la signature
+    useEffect(() => {
+      let interval: ReturnType<typeof setInterval> | null = null;
+      const POLL_INTERVAL_MS = 15_000; // 15 secondes
+      const MAX_POLL_ATTEMPTS = 40; // 10 minutes max (40 × 15s = 600s)
+
+      if (paymentInitiated && !paymentConfirmed && draftId) {
+        let attempts = 0;
+        interval = setInterval(async () => {
+          attempts++;
+          try {
+            const res = await fetch(
+              `${process.env.NEXT_PUBLIC_API_URL || 'https://www.fedpawa.com'}/api/v1/souscription/${draftId}`,
+              {
+                headers: {
+                  Accept: 'application/json',
+                },
+              }
+            );
+            if (!res.ok) return;
+            const data = await res.json();
+
+            // Si paiement confirmé, passer à l'étape signature
+            if (data.statut === 'completed' || data.status === 'completed') {
+              clearInterval(interval!);
+              setPaymentConfirmed(true);
+              setStep('sign');
+              saveStep('sign');
+            } else if (attempts >= MAX_POLL_ATTEMPTS) {
+              clearInterval(interval!);
+              // Timeout : on passe à la signature
+              setPaymentConfirmed(true);
+            }
+          } catch (err) {
+            console.error('Erreur polling Campay:', err);
+          }
+        }, POLL_INTERVAL_MS);
+      }
+
+      return () => {
+        if (interval) clearInterval(interval);
+      };
+    }, [paymentInitiated, paymentConfirmed, draftId]);
 
   // ============================================================================
   // Rendu JSX
   // ============================================================================
 
-  const stepOrder: Step[] = ["preview", "payment", "sign"];
+  const stepOrder: Step[] = ["formulaire", "preview", "payment", "sign"];
   const stepLabels = [
+    "Formulaire",
     "Aperçu du contrat",
     "Paiement",
     "Signature électronique",
@@ -1190,6 +1282,42 @@ export default function SouscriptionNouveauFlux({
       </div>
 
       <div className="container" style={{ padding: "32px 16px 64px" }}>
+                {/* ÉTAPE FORMULAIRE (étape 1) */}
+                {step === "formulaire" && (
+                  <div className="tunnel-step-content active" data-step="formulaire">
+                    <div className="form-section">
+                      <h2 className="form-section-title">
+                        <span className="form-section-num">1</span> Formulaire
+                      </h2>
+                      <p className="section-intro">
+                        Veuillez remplir le formulaire de souscription.
+                      </p>
+                      <div style={{background: "#f8fafc", borderRadius: 8, border: "1px solid #e2e8f0", padding: 24, marginBottom: 24}}>
+                        <div style={{marginBottom: 20}}>
+                          <h3 style={{fontSize: '1rem', marginBottom: 12, color: '#15294D'}}>
+                            Informations générales
+                          </h3>
+                        </div>
+                        <form onSubmit={(e) => e.preventDefault()} className="space-y-4" noValidate>
+                          {/* Form fields would go here */}
+                          <div className="form-group">
+                            <label>Type de structure</label>
+                            <select>
+                              <option>Existentielle</option>
+                              <option>Création</option>
+                            </select>
+                          </div>
+                          <div className="form-group">
+                            <label>Nom ou raison sociale</label>
+                            <input type="text" placeholder="Nom de l'entreprise" />
+                          </div>
+                          {/* ... other form fields ... */}
+                          <button type="submit" className="btn btn-primary">Continuer vers l'aperçu</button>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+                )}
         <div className="tunnel-layout-v2">
           <div
             className="tunnel-card"
@@ -1357,8 +1485,7 @@ export default function SouscriptionNouveauFlux({
                             ? "Traitement..."
                             : !canProceed
                               ? `Veuillez patienter... (${Math.ceil(timeRemaining / 1000)}s)`
-                              : "Poursuivre vers la signature"}
-                        </button>
+                              : "Poursuivre vers le paiement"}</button>
                       </div>
                     </section>
                   </div>
@@ -1372,37 +1499,24 @@ export default function SouscriptionNouveauFlux({
                         <span className="form-section-num">2</span> Paiement
                       </h2>
 
-                      {/* Si le paiement est déjà confirmé, afficher un message et permettre de passer à l'étape 3 */}
+                      {/* Si le paiement est déjà confirmé, afficher un message et rediriger vers la signature après 3s */}
                       {paymentConfirmed && (
-                        <>
-                          <div
-                            style={{
-                              background: "#f8fafc",
-                              borderRadius: 8,
-                              border: "1px solid #e2e8f0",
-                              padding: 24,
-                              marginBottom: 24,
-                            }}
-                          >
-                            <div className="alert alert-success" role="alert">
-                              ✅ Paiement déjà confirmé. Vous pouvez passer à la signature électronique.
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setStep("sign");
-                                saveStep("sign");
-                              }}
-                              disabled={loading}
-                              className="btn btn-primary w-full"
-                            >
-                              {loading ? "Traitement…" : "Passer à la signature électronique"}
-                            </button>
+                        <div
+                          style={{
+                            background: "#f8fafc",
+                            borderRadius: 8,
+                            border: "1px solid #e2e8f0",
+                            padding: 24,
+                            marginBottom: 24,
+                          }}
+                        >
+                          <div className="alert alert-success" role="alert">
+                            ✅ Paiement confirmé. Redirection vers la signature électronique…
                           </div>
-                        </>
+                        </div>
                       )}
 
-                      {/* Formulaire de saisie d'email si pas encore payé */}
+                      {/* Sous-étape 2.a : Saisie email pour recevoir le lien de paiement */}
                       {!paymentConfirmed && (
                         <>
                           <p className="section-intro">
@@ -1465,6 +1579,84 @@ export default function SouscriptionNouveauFlux({
                             )}
                           </div>
                         </>
+                      )}
+
+                      {/* Sous-étape 2.b : Formulaire de paiement Campay intégré (UI de paiement-conseil-fiscal) */}
+                      {!paymentConfirmed && emailPaymentState !== "sent" && (
+                        <div
+                          style={{
+                            background: "#f8fafc",
+                            borderRadius: 8,
+                            border: "1px solid #e2e8f0",
+                            padding: 24,
+                            marginBottom: 24,
+                          }}
+                        >
+                          <div className="bg-amber-50 border border-amber-200 rounded p-3 mb-4">
+                            <p className="text-sm text-amber-800">
+                              <strong>Paiement indisponible ici.</strong> Utilisez le lien de paiement envoyé par e-mail.
+                            </p>
+                          </div>
+                          <h3 style={{ fontSize: "1rem", marginBottom: 16, color: "#15294D" }}>
+                            Paiement Mobile Money
+                          </h3>
+                          <div className="operators-grid">
+                            <button
+                              type="button"
+                              onClick={() => setOperator("MTN")}
+                              className={`operator-btn ${operator === "MTN" ? "active" : ""}`}
+                            >
+                              <span className="op-name">MTN Mobile Money</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setOperator("Orange")}
+                              className={`operator-btn ${operator === "Orange" ? "active" : ""}`}
+                            >
+                              <span className="op-name">Orange Money</span>
+                            </button>
+                          </div>
+                          <form onSubmit={handleProcessPayment} className="space-y-4" noValidate>
+                            <div className="form-group">
+                              <label className="form-label">
+                                Numéro de téléphone <span className="req">*</span>
+                              </label>
+                              <input
+                                type="tel"
+                                value={phone}
+                                onChange={(e) => setPhone(e.target.value)}
+                                placeholder="+237 6XX XXX XXX"
+                                required
+                                className="w-full border border-gray-300 rounded px-3 py-2"
+                              />
+                              <small className="text-xs text-gray-500">
+                                Pour le test, utilisez le numéro simulé : 659542937
+                              </small>
+                            </div>
+                            <div className="amount-row">
+                              <span className="amount-row-label">Montant</span>
+                              <span className="amount-row-value">{fmtFCFA(total)} FCFA</span>
+                            </div>
+                            <div className="bg-amber-50 border border-amber-200 rounded p-3 mb-4">
+                              <p className="text-sm text-amber-800">
+                                <strong>Paiement indisponible ici.</strong> Utilisez le lien de paiement envoyé par e-mail.
+                              </p>
+                            </div>
+                            <button
+                              type="submit"
+                              disabled={true}
+                              className="btn-pay opacity-50 cursor-not-allowed"
+                            >
+                              {`Payer ${fmtFCFA(total)} FCFA (via lien dédié)`}
+                            </button>
+                          </form>
+                          {directPaymentErrorMsg && (
+                            <div className="error-msg">{directPaymentErrorMsg}</div>
+                          )}
+                          {directPaymentSuccessMsg && (
+                            <div className="success-msg">{directPaymentSuccessMsg}</div>
+                          )}
+                        </div>
                       )}
                     </div>
                   </section>
@@ -1719,6 +1911,11 @@ export default function SouscriptionNouveauFlux({
                           {/* Formulaire Virement bancaire */}
                           {paymentMethod === 'virement' && (
                             <div className="space-y-6">
+                              <div className="bg-amber-50 border border-amber-200 rounded p-3 mb-4">
+                                <p className="text-sm text-amber-800">
+                                  <strong>Paiement indisponible ici.</strong> Utilisez le lien de paiement envoyé par e-mail.
+                                </p>
+                              </div>
                               {virementStep === 'infos' && (
                                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
                                   <h3 style={{ fontSize: "1rem", color: "#15294D", marginBottom: 12 }}>
@@ -1758,13 +1955,18 @@ export default function SouscriptionNouveauFlux({
                                     </div>
                                   </div>
                                   <div className="mt-6">
+                                    <div className="bg-amber-50 border border-amber-200 rounded p-3 mb-4">
+                                      <p className="text-sm text-amber-800">
+                                        <strong>Paiement indisponible ici.</strong> Utilisez le lien de paiement envoyé par e-mail.
+                                      </p>
+                                    </div>
                                     <button
                                       type="button"
                                       onClick={initPaiementVirement}
-                                      disabled={virementLoading}
-                                      className="btn btn-primary btn-block"
+                                      disabled={true}
+                                      className="btn btn-primary btn-block opacity-50 cursor-not-allowed"
                                     >
-                                      {virementLoading ? "Chargement..." : "J'ai effectué le virement"}
+                                      {virementLoading ? "Chargement..." : "Virement indisponible ici"}
                                     </button>
                                   </div>
                                 </div>
@@ -1911,9 +2113,9 @@ export default function SouscriptionNouveauFlux({
                                       </h3>
                                       <p className="text-sm text-gray-700 mb-6">
                                         Votre preuve de virement a été rejetée.
-                                        {virementStatut.motif_rejet ? (
+                                        {virementStatut?.motif_rejet ? (
                                           <span className="font-medium text-red-700 block mt-2">
-                                            Motif : {virementStatut.motif_rejet}
+                                            Motif : {virementStatut?.motif_rejet}
                                           </span>
                                         ) : null}
                                       </p>

@@ -1,4 +1,7 @@
 "use client";
+// ⚠️ DÉPRÉCÉ - Ancien flux de souscription 6 étapes (Paiement → Signature)
+// Déconseillé. Utiliser plutôt /souscription-nouveau-flux pour le flux unifié
+// ADR-0001 : Formulaire → Aperçu → Paiement → Signature.
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Stepper } from "./Stepper";

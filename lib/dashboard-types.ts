@@ -221,17 +221,17 @@ export interface ApiKycClientDetails {
   documents: ApiKycDocument[];
 }
 
-/** GET /api/v1/admin/lists (contrôleurs admin BE) */
+/** GET /api/v1/admin/lists (contrôleurs admin BE-BUSINESS) */
 export interface AdminLists {
-  clients?: ApiAdminClient[];
-  abonnements?: ApiAdminSubscription[];
-  paiements?: ApiAdminPaiement[];
-  courriers?: ApiAdminCourrier[];
-  contrats?: ApiAdminContrat[];
-  kyc?: ApiAdminKyc[];
-  tickets?: ApiTicket[];
-  messages?: ApiMailMessage[];
-  contact_messages?: ApiContactMessage[];
+  clients?: { data: ApiAdminClient[] };
+  abonnements?: { data: ApiAdminSubscription[] };
+  paiements?: { data: ApiAdminPaiement[] };
+  courriers?: { data: ApiAdminCourrier[] };
+  contrats?: { data: ApiAdminContrat[] };
+  kyc?: { data: ApiAdminKyc[] };
+  tickets?: { data: ApiTicket[] };
+  messages?: { data: ApiMailMessage[] };
+  contact_messages?: { data: ApiContactMessage[] };
 }
 
 /** GET /api/v1/admin/overview (KPI) */

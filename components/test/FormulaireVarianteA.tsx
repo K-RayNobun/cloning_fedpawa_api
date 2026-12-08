@@ -165,13 +165,13 @@ export function FormulaireVarianteA({ spec }: { spec: FormSpec }) {
     // 1. Valider TOUTES les étapes
     const validationErrs = validateAllSteps();
     if (validationErrs.length) {
-      setAllErrors((prev) => [
+      setAllErrors((prev: { step: number; title: string; message: string; type: "validation" | "upload" | "api" | "exception" }[]) => [
         ...prev,
         ...validationErrs.map((m, i) => ({
           step: Math.floor(i / 2) + 1,
           title: `Validation — Étape ${Math.floor(i / 2) + 1}`,
           message: m,
-          type: "validation",
+          type: "validation" as const,
         })),
       ]);
     }

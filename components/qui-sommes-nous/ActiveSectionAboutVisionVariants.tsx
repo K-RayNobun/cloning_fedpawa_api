@@ -180,9 +180,8 @@ export default function ActiveSectionAboutVisionVariants({
             style={{
               fontSize: "0.95rem",
               color: "#6b7280",
-              margin: 0,
-              maxWidth: 600,
               margin: "0 auto 2rem auto",
+              maxWidth: 600,
             }}
           >
             {variantLabels[visionVariant]}

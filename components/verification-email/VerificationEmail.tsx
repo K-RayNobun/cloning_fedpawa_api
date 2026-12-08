@@ -35,6 +35,7 @@ type PageState =
 export default function VerificationEmail({ locale = "fr" }: { locale?: Locale }) {
   const t = verifTexts(locale);
   const routes = routesFor(locale);
+  const router = useRouter();
   const params = useSearchParams();
   const token = params.get("token")?.trim() ?? "";
   const nextParam = params.get("next")?.trim() ?? "";

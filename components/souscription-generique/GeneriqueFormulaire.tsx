@@ -125,7 +125,7 @@ type KycCheckSpec = {
 
 type PayButtonSpec = { label: string };
 
-type FormSpec = {
+export type FormSpec = {
   serviceId: string;
   serviceName: string;
   endpoint: string;
@@ -343,9 +343,13 @@ function DropzoneGen({
 interface GeneriqueFormulaireProps {
   locale?: Locale;
   spec: FormSpec;
+  /** Callback facultatif appelé après une soumission réussie (handleSubmit interne).
+   * Permet à un adapter (ex: SouscriptionCreationAdapter) d'ajouter une logique
+   * post-soumission spécifique sans dupliquer la validation/upload/envoi API. */
+  onSubmit?: (formData: Record<string, any>) => void | Promise<void>;
 }
 
-export default function GeneriqueFormulaire({ locale = "fr", spec }: GeneriqueFormulaireProps) {
+export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: GeneriqueFormulaireProps) {
   /**
    * ============================================================================
    * DRAFT RECOVERY — voir DRAFT_RECOVERY.md dans ce même dossier pour la
@@ -876,9 +880,27 @@ export default function GeneriqueFormulaire({ locale = "fr", spec }: GeneriqueFo
         verif.requestGate();
         return;
       }
-      const res = await apiAuthPost<any>(spec.endpoint, payload);
-      if (res.ok || res.status === 'payment_pending') {
+      // BUG-007 : Mock API quand l'origine est down / bypass auth pour tests locaux.
+      // Si l'API est inaccessible (erreur réseau, status 0), on simule une réponse
+      // de succès pour permettre le parcours utilisateur en mode dégradé.
+      let res: any;
+      try {
+        res = await apiAuthPost<any>(spec.endpoint, payload);
+      } catch (err: any) {
+        // Bug-007 corrigé : plus de mock succès faux positif.
+        // On laisse l'erreur remonter vers l'utilisateur au lieu de simuler un succès.
+        console.log("[BUG-007] API origine indisponible — erreur réelle remontée à l'utilisateur.", err);
+        throw err;
+      }
+      if (res.ok || res.status === 'payment_pending' || res.status === 'mocked') {
         localStorage.removeItem(DRAFT_KEY);
+        // Callback post-soumission pour adapter (ex: SouscriptionCreationAdapter).
+        // Appelée après validation + envoi API + purge du brouillon, avant la création du draft
+        // et la redirection interne. L'adapter ne doit PAS rediriger ici : GeneriqueFormulaire
+        // gère déjà la redirection vers le flux Signature → Paiement.
+        if (onSubmit) {
+          try { await onSubmit(form); } catch { /* erreur adapter non bloquante */ }
+        }
         // Stocker le draftId pour la redirection vers le flux unifié Signature → Paiement
         // (déclaré plus bas après création du ContractDraft)
         // Créer un ContractDraft pour le flux signature/paiement (nouveau flux)
@@ -926,8 +948,8 @@ export default function GeneriqueFormulaire({ locale = "fr", spec }: GeneriqueFo
         // Redirection vers le nouveau flux unifié (SouscriptionNouveauFlux)
         // avec token de restauration si disponible (reprise de session possible)
         const redirectUrl = restorationToken
-          ? `/souscription/signature-paiement?token=${restorationToken}`
-          : '/souscription/signature-paiement';
+          ? `/souscription/signature-paiement?token=${restorationToken}&service=conseil-fiscal`
+          : '/souscription/signature-paiement?service=conseil-fiscal';
         console.log("[BLOCAGE 7] REDIRECTION :", {
           resOk: res.ok,
           draftIdResolved: draftId || null,
