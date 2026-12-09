@@ -539,6 +539,21 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
     }
   }, [form, step, DRAFT_KEY]);
 
+  // ---------- Pré-sélection par défaut de la gamme et du pack ----------
+  // Quand l'utilisateur arrive à l'étape qui présente une gamme et un pack
+  // sans qu'aucune gamme ne soit choisie, pré-sélectionner la première gamme
+  // et son premier pack afin que le champ Pack ne reste pas vide (bloquant le Suivant).
+  useEffect(() => {
+    const stepDef = spec.steps.find((s) => s.id === step);
+    const hasGammePack = stepDef?.fields?.some((f) => f.name === "gamme" || f.name === "pack");
+    if (hasGammePack && spec.gammes?.length > 0 && !form.gamme) {
+      const gamme = spec.gammes[0];
+      const packId = gamme.packs?.[0]?.id ?? "";
+      setForm((prev) => ({ ...prev, gamme: gamme.id, pack: packId }));
+      hasUserEdited.current = true;
+    }
+  }, [step]);
+
   // ---------- Verrou du scroll pendant modale de reprise ----------
 
   useEffect(() => {
@@ -807,12 +822,12 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
 
   // ---------- Sélecteur gamme (cartes cliquables) ----------
   const handleGammeChange = (id: string) => {
-    set("gamme", id);
-    set("pack", "");
     const gamme = spec.gammes?.find((g) => g.id === id);
-    if (gamme?.packs?.[0]) {
-      set("pack", gamme.packs[0].id);
-    }
+    const packId = gamme?.packs?.[0]?.id ?? "";
+    // Définir gamme et pack en une seule opération d'état pour éviter
+    // que le pack ne reste vide entre deux set() asynchrones.
+    setForm((prev) => ({ ...prev, gamme: id, pack: packId }));
+    hasUserEdited.current = true;
   };
 
   // DropzoneGen déplacé hors du composant (définition ci-dessus)
