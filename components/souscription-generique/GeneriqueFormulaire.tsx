@@ -1721,7 +1721,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                           </p>
                         </div>
                       )}
-                      {step === TOTAL_STEPS && (
+                      {stepDef.id === step && step === TOTAL_STEPS && (
                         <div style={{ marginTop: 16 }}>
                           <button
                             type="button"
