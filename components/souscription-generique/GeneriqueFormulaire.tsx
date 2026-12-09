@@ -488,9 +488,19 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
         try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignoré */ }
         return;
       }
-      setSavedDraft(d);
-      hasPendingDraft.current = true;
-      console.log("[DRAFT] setSavedDraft appelé avec :", d, "et form NON restauré (attente clic Reprendre)");
+      // Restaurer le formulaire et l'étape immédiatement (spec cible DRAFT_RECOVERY.md §5)
+      // afin que l'utilisateur retrouve sa progression après un rechargement, puis fermer
+      // le modal de reprise pour ne pas bloquer les interactions (bouton Suivant).
+      skipNextSave.current = true;
+      const merged: any = { ...emptyState(spec), ...d, options: [], files: {} };
+      setForm(merged);
+      const nextStep =
+        typeof d.step === "number" && d.step >= 1 && d.step <= TOTAL_STEPS ? d.step : 1;
+      setStep(nextStep);
+      setSavedDraft(null);
+      setDraftResolved(true);
+      hasPendingDraft.current = false;
+      console.log("[DRAFT] Brouillon restaure immediatement : form + step =", nextStep, ", modal ferme, draftResolved = true");
     } catch {
       /* ignoré */
     }
@@ -1570,8 +1580,8 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                             {t.btnBack || "← Précédent"}
                           </button>
                         )}
-                        {stepDef.id < TOTAL_STEPS ? (
-                          <button type="button" className="btn btn-primary" onClick={domNext} disabled={stepDef.id !== step}>
+                        {stepDef.id === step && stepDef.id < TOTAL_STEPS ? (
+                          <button type="button" className="btn btn-primary" onClick={domNext}>
                             {t.btnContinue || "Suivant →"}
                           </button>
                         ) : null}
