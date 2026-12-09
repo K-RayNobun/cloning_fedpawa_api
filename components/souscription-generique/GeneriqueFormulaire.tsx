@@ -1258,13 +1258,14 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                       <span style={{ display: "block" }}>{apiError}</span>
                     </div>
                   )}
-                  {spec.steps.map((stepDef) => (
-                    <div
-                      key={stepDef.id}
-                      className={"tunnel-step-content" + (step === stepDef.id ? " active" : "")}
-                      data-step={stepDef.id}
-                      style={{ display: step === stepDef.id ? "block" : "none" }}
-                    >
+                  {spec.steps.map((stepDef) =>
+                    stepDef.id === step ? (
+                      <div
+                        key={stepDef.id}
+                        className={"tunnel-step-content" + (step === stepDef.id ? " active" : "")}
+                        data-step={stepDef.id}
+                        style={{ display: step === stepDef.id ? "block" : "none" }}
+                      >
                       <section className="form-section">
                         <h2 className="form-section-title">
                           <span className="form-section-num">{stepDef.id}</span> {stepDef.title}
@@ -1733,7 +1734,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                         </div>
                       )}
                     </div>
-                  ))}
+                  ) : null)))
 
                   {step === TOTAL_STEPS && !spec.steps.some((s) => s.id === TOTAL_STEPS) && (
                     <div className="tunnel-step-content active" data-step={TOTAL_STEPS}>
