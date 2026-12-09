@@ -1258,12 +1258,12 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                       <span style={{ display: "block" }}>{apiError}</span>
                     </div>
                   )}
-                  {spec.steps.filter((stepDef) => stepDef.id === step).map((stepDef) => (
+                  {spec.steps.map((stepDef) => (
                     <div
                       key={stepDef.id}
-                      className={"tunnel-step-content active"}
+                      className={"tunnel-step-content" + (step === stepDef.id ? " active" : "")}
                       data-step={stepDef.id}
-                      style={{ display: "block" }}
+                      style={{ display: step === stepDef.id ? "block" : "none" }}
                     >
                       <section className="form-section">
                         <h2 className="form-section-title">
