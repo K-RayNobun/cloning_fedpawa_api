@@ -106,6 +106,38 @@ export default function NavLinks({ locale = "fr" }: { locale?: "fr" | "en" }) {
             {shared.nav.contact}
           </Link>
         </li>
+        <li>
+          <Link
+            className={`nav-link${isActive(routes.profils) ? " is-active" : ""}`}
+            href={routes.profils}
+          >
+            {shared.nav.profils}
+          </Link>
+        </li>
+        <li>
+          <Link
+            className={`nav-link${isActive(routes.temoignages) ? " is-active" : ""}`}
+            href={routes.temoignages}
+          >
+            {shared.nav.temoignages}
+          </Link>
+        </li>
+        <li>
+          <Link
+            className={`nav-link${isActive(routes.faq) ? " is-active" : ""}`}
+            href={routes.faq}
+          >
+            {shared.nav.faq}
+          </Link>
+        </li>
+        <li>
+          <Link
+            className={`nav-link${isActive(routes.nosServices) ? " is-active" : ""}`}
+            href={routes.nosServices}
+          >
+            {shared.nav.nosServices}
+          </Link>
+        </li>
       </ul>
     </nav>
   );

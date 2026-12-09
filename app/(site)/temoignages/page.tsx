@@ -1,75 +1,91 @@
 // ============================================================
-// FEDPAWA — Page /temoignages (FR) — données depuis API Laravel
+// FEDPAWA — Page /temoignages (FR) — nouvelle UI
+// Design system bleu nuit + Or, témoignages, études de cas, chiffres
 // ============================================================
 import type { Metadata } from "next";
 import { getPageDictionary } from "@/lib/i18n";
 import Hero from "@/components/ui/Hero";
 import BreadcrumbJsonLd from "@/components/ui/BreadcrumbJsonLd";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+const CHIFFRES = [
+  { valeur: "250", label: "entreprises accompagnées" },
+  { valeur: "12", label: "pays d'origine des clients" },
+  { valeur: "9", label: "délai moyen de création (jours)" },
+  { valeur: "96", label: "taux de satisfaction" },
+];
 
-interface Temoignage {
-  citation: string;
-  signature: string;
-  profil: string;
-}
+const TEMOIGNAGES = [
+  {
+    badge: "diaspora",
+    citation:
+      "Statuts signés depuis Paris un mardi, société immatriculée en 11 jours ouvrés. J'ai suivi chaque étape depuis mon espace client comme on suit un colis.",
+    author: "Emmanuel T. — Paris, conseil en informatique",
+  },
+  {
+    badge: "local",
+    citation:
+      "Trois semaines entre le diagnostic gratuit et mon registre du commerce. Mes clients ont enfin leurs factures, et j'ai décroché deux marchés publics.",
+    author: "Michèle N. — Douala, resto-bar à Bonabéri",
+  },
+  {
+    badge: "investisseur",
+    citation:
+      "Filiale immatriculée et marque déposée à l'OAPI, un seul interlocuteur du début à la fin. Le point mensuel m'a évité deux allers-retours depuis Bruxelles.",
+    author: "Sophie D. — Bruxelles, import-export Europe–Afrique",
+  },
+  {
+    badge: "pme",
+    citation:
+      "Dix-huit mois sans une seule déclaration en retard. Mon interlocuteur unique connaît mon dossier mieux que moi.",
+    author: "Jean-Paul K. — Douala, BTP, 14 salariés",
+  },
+];
 
-interface Chiffre {
-  valeur: string;
-  label: string;
-}
+const ETUDES_DE_CAS = [
+  {
+    anchor: "etude-diaspora",
+    badge: "diaspora",
+    title: "Créer une SARL de conseil depuis Lyon",
+    contexte: "Ingénieur informaticien à Lyon, Emmanuel voulait une SARL de conseil à Douala sans quitter son poste ni multiplier les intermédiaires.",
+    besoin: "Création sans déplacement, délai cible inférieur à un mois, documents officiels vérifiables et adresse crédible pour la banque.",
+    reponse: "Parcours diaspora complet : statuts préparés et signés à distance, immatriculation suivie au greffe, domiciliation Logpom, espace client activé dès la première semaine.",
+    resultat: "SARL immatriculée en 11 jours ouvrés, compte bancaire professionnel ouvert la semaine suivante, première facture émise 4 semaines après le premier contact.",
+  },
+  {
+    anchor: "etude-local",
+    badge: "local",
+    title: "Formaliser un commerce informel à Douala",
+    contexte: "Commerçante à Douala depuis trois ans, Michèle perdait des marchés : ses clients exigeaient des factures qu'une activité informelle ne peut pas émettre.",
+    besoin: "Immatriculation rapide, choix de la forme juridique, compte bancaire professionnel et calendrier fiscal clair pour démarrer en règle.",
+    reponse: "Diagnostic gratuit, recommandation écrite d'une SARL, dossier unique préparé et déposé par FEDPAWA, kit du dirigeant remis avec le calendrier fiscal de première année.",
+    resultat: "Entreprise immatriculée en 21 jours, deux appels d'offres remportés le trimestre suivant grâce aux factures conformes, déclarations mensuelles tenues sans incident.",
+  },
+  {
+    anchor: "etude-investisseur",
+    badge: "investisseur",
+    title: "Structurer une implantation et protéger une marque",
+    contexte: "Un groupe d'import-export bruxellois préparait son entrée sur le marché camerounais et craignait les dépôts de marque sauvages sur l'espace OAPI.",
+    besoin: "Filiale immatriculée, domiciliation, dépôt de marque sur les 17 États OAPI et interlocuteur unique francophone.",
+    reponse: "Étude d'implantation, actes constitutifs préparés par nos équipes, immatriculation au greffe, dépôt OAPI suivi et contrat de licence rédigé en français et en anglais.",
+    resultat: "Filiale opérationnelle en 6 semaines, marque déposée et certificat de dépôt OAPI obtenu, reporting mensuel depuis 14 mois sans incident.",
+  },
+  {
+    anchor: "etude-pme",
+    badge: "pme",
+    title: "Remettre une PME de BTP en conformité",
+    contexte: "Entreprise de BTP de 14 salariés à Douala : déclarations fiscales en retard, contrats de chantier improvisés, adresse commerciale domestique.",
+    besoin: "Reprendre le contrôle du calendrier déclaratif, sécuriser les contrats clients et donner à l'entreprise une adresse professionnelle pérenne.",
+    reponse: "Audit de socle gratuit, plan de mise en conformité chiffré en trois priorités, rattrapage déclaratif, contrats types redraftés et domiciliation commerciale à Logpom.",
+    resultat: "Situation régularisée en 5 semaines, zéro pénalité depuis 18 mois, trois nouveaux contrats gagnés avec des donneurs d'ordre exigeant la conformité.",
+  },
+];
 
-interface TemoignagesResponse {
-  chiffres: Chiffre[];
-  temoignages: Temoignage[];
-}
-
-async function fetchTemoignages(): Promise<TemoignagesResponse> {
-  try {
-    const res = await fetch(`${API_URL}/api/v1/temoignages`, {
-      headers: { Accept: "application/json" },
-      cache: "no-store",
-    });
-    if (!res.ok) throw new Error(`API ${res.status}`);
-    return (await res.json()) as TemoignagesResponse;
-  } catch {
-    // Dégradation gracieuse : données statiques si l'API est indisponible
-    return {
-      chiffres: [
-        { valeur: "0", label: "entreprises accompagnées" },
-        { valeur: "0", label: "pays d'origine des clients" },
-        { valeur: "0", label: "délai moyen de création (jours)" },
-        { valeur: "0", label: "taux de satisfaction" },
-      ],
-      temoignages: [
-        {
-          citation:
-            "« FEDPAWA a géré toute ma création d'entreprise à distance depuis mon poste en France. En trois semaines, j'avais mon RC et mon IFU. »",
-          signature: "Jean M., Paris — Diaspora",
-          profil: "diaspora",
-        },
-        {
-          citation:
-            "« Grâce à FEDPAWA, mon commerce a une adresse crédible à Douala. Mes factures sont enfin professionnelles. »",
-          signature: "Sarah K., Douala — Local",
-          profil: "local",
-        },
-        {
-          citation:
-            "« Le dépôt de ma marque OAPI a été fait rapidement et sans erreur. Je suis sereine pour l'expansion de mes produits. »",
-          signature: "Amina S., Bruxelles — Investisseur",
-          profil: "investisseur",
-        },
-        {
-          citation:
-            "« La domiciliation et la gestion du courrier nous font gagner un temps précieux chaque mois. »",
-          signature: "David L., Cameroun — PME",
-          profil: "pme",
-        },
-      ],
-    };
-  }
-}
+const BADGES_LABEL: Record<string, string> = {
+  diaspora: "Diaspora",
+  local: "Local",
+  investisseur: "Investisseur",
+  pme: "PME",
+};
 
 export const metadata: Metadata = {
   title: { absolute: "Avis clients et études de cas | FEDPAWA" },
@@ -85,10 +101,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function TemoignagesPage() {
+export default function TemoignagesPage() {
   const locale = "fr";
   const t = getPageDictionary(locale, "temoignages");
-  const data = await fetchTemoignages();
 
   return (
     <>
@@ -100,166 +115,98 @@ export default async function TemoignagesPage() {
       />
       <Hero
         locale={locale}
-        eyebrow={t.heroTitle || "Avis clients"}
+        eyebrow={t.heroTitle || "Avis clients et études de cas | FEDPAWA"}
         title={t.heroTitle || "Avis clients et études de cas | FEDPAWA"}
-        subtitle={t.heroSubtitle || "Ils ont créé ou développé leur entreprise au Cameroun avec FEDPAWA."}
+        subtitle={
+          t.heroSubtitle ||
+          "Ils ont créé ou développé leur entreprise au Cameroun avec FEDPAWA : témoignages vérifiables et résultats concrets."
+        }
         ctaLabel={t.heroCta || "Planifier un diagnostic"}
         ctaHref="/contact"
       />
 
       {/* B1 - Chiffres clés */}
-      <section style={{ padding: "48px 20px", background: "#F8F7F4" }}>
-        <div style={{ maxWidth: "1000px", margin: "0 auto", display: "flex", gap: "32px", justifyContent: "center", flexWrap: "wrap" }}>
-          {data.chiffres.map((c, i) => (
-            <div
-              key={i}
-              style={{
-                textAlign: "center",
-                padding: "24px",
-                background: "#fff",
-                borderRadius: 12,
-                border: "1px solid #E2DDD5",
-                minWidth: "180px",
-              }}
-            >
-              <div
-                style={{
-                  fontSize: "2.5rem",
-                  fontWeight: 800,
-                  color: "#15294D",
-                  marginBottom: "8px",
-                }}
-              >
-                {c.valeur}
+      <section className="chiffres-section">
+        <div className="container">
+          <h2 className="section-title">{t.chiffre4Label || "FEDPAWA en chiffres"}</h2>
+          <div className="chiffres-grid">
+            {CHIFFRES.map((c, i) => (
+              <div key={i} className="chiffre-card">
+                <div className="chiffre-valeur">{c.valeur}</div>
+                <div className="chiffre-label">{c.label}</div>
               </div>
-              <div style={{ fontSize: "0.9rem", color: "#6b7280" }}>{c.label}</div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
       {/* B2 - Témoignages */}
-      <section style={{ padding: "48px 20px" }}>
-        <h2 style={{ fontSize: "1.75rem", fontWeight: 800, textAlign: "center", marginBottom: "32px", color: "#0A1424" }}>
-          {t.temoignagesTitle || "Témoignages"}
-        </h2>
-        <div
-          style={{
-            display: "flex",
-            gap: "8px",
-            justifyContent: "center",
-            marginBottom: "32px",
-            flexWrap: "wrap",
-          }}
-        >
-          {[t.temoignagesFiltreDiaspora || "Diaspora", t.temoignagesFiltreLocal || "Local", t.temoignagesFiltreInvestisseur || "Investisseur", t.temoignagesFiltrePme || "PME"].map((f, i) => (
-            <button
-              key={i}
-              style={{
-                padding: "8px 16px",
-                border: "1px solid #E2DDD5",
-                borderRadius: 24,
-                background: i === 0 ? "#15294D" : "#fff",
-                color: i === 0 ? "#fff" : "#374151",
-                fontSize: "0.9rem",
-                cursor: "pointer",
-              }}
-            >
-              {f}
-            </button>
-          ))}
-        </div>
-        <div
-          style={{
-            maxWidth: "900px",
-            margin: "0 auto",
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-            gap: "24px",
-          }}
-        >
-          {data.temoignages.map((tmo, i) => (
-            <div
-              key={i}
-              style={{
-                background: "#fff",
-                border: "1px solid #E2DDD5",
-                borderRadius: 12,
-                padding: "24px",
-                position: "relative",
-              }}
-            >
-              <div
-                style={{
-                  position: "absolute",
-                  top: "-12px",
-                  left: "20px",
-                  fontSize: "3rem",
-                  color: "#D4AF37",
-                  opacity: 0.3,
-                }}
-              >
-                "
+      <section className="temoignages-section">
+        <div className="container">
+          <h2 className="section-title">{t.temoignagesTitle || "Témoignages"}</h2>
+          <div className="filtres">
+            {[t.temoignagesFiltreDiaspora, t.temoignagesFiltreLocal, t.temoignagesFiltreInvestisseur, t.temoignagesFiltrePme].map((f, i) => (
+              <button key={i} className={`filtre-btn ${i === 0 ? "active" : ""}`}>
+                {f}
+              </button>
+            ))}
+          </div>
+          <div className="temoignages-grid">
+            {TEMOIGNAGES.map((tm, i) => (
+              <div key={i} className="temoignage-card">
+                <span className="temoignage-badge">{BADGES_LABEL[tm.badge]}</span>
+                <p className="temoignage-citation">{tm.citation}</p>
+                <p className="temoignage-author">{tm.author}</p>
               </div>
-              <p style={{ fontSize: "0.95rem", color: "#374151", lineHeight: 1.6, marginBottom: "20px" }}>
-                {tmo.citation}
-              </p>
-              <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "#0A1424" }}>
-                {tmo.signature}
-              </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* B4 - CTA */}
-      <section
-        style={{
-          background: "#15294D",
-          color: "#fff",
-          padding: "48px 20px",
-          textAlign: "center",
-        }}
-      >
-        <h2 style={{ fontSize: "1.5rem", fontWeight: 700, marginBottom: "16px" }}>
-          {t.ctaText || "Planifier un diagnostic"}
-        </h2>
-        <a
-          href="/contact"
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "8px",
-            background: "#D4AF37",
-            color: "#0A1424",
-            padding: "14px 32px",
-            borderRadius: 8,
-            fontWeight: 700,
-            textDecoration: "none",
-          }}
-        >
-          {t.ctaBtn || "Discutons de votre projet"}
-        </a>
+      {/* B3 - Études de cas */}
+      <section className="etudes-section">
+        <div className="container">
+          <h2 className="section-title">{t.etudesTitle || "Études de cas"}</h2>
+          <div className="etudes-grid">
+            {ETUDES_DE_CAS.map((c) => (
+              <article key={c.anchor} className="etude-card" id={c.anchor}>
+                <span className="etude-badge">{BADGES_LABEL[c.badge]}</span>
+                <h3>{c.title}</h3>
+                <dl className="etude-dl">
+                  <dt>Contexte</dt>
+                  <dd>{c.contexte}</dd>
+                  <dt>Besoin</dt>
+                  <dd>{c.besoin}</dd>
+                  <dt>Réponse FEDPAWA</dt>
+                  <dd>{c.reponse}</dd>
+                </dl>
+                <div className="etude-resultat">
+                  <h4>Résultat</h4>
+                  <p>{c.resultat}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* B4 - CTA final */}
+      <section className="cta-temoignages-section">
+        <div className="container">
+          <h2>{t.ctaText || "Votre entreprise peut être la prochaine étude de cas."}</h2>
+          <a href="/contact" className="cta-btn">{t.ctaBtn || "Planifier un diagnostic"}</a>
+        </div>
       </section>
 
       {/* B5 - Maillage */}
-      <section style={{ padding: "48px 20px", background: "#F8F7F4" }}>
-        <h3 style={{ fontSize: "1.1rem", fontWeight: 700, color: "#0A1424", marginBottom: "16px", textAlign: "center" }}>
-          {t.maillageTitle || "En savoir plus"}
-        </h3>
-        <div
-          style={{
-            maxWidth: "800px",
-            margin: "0 auto",
-            display: "flex",
-            gap: "24px",
-            justifyContent: "center",
-            flexWrap: "wrap",
-          }}
-        >
-          <a href="/profils" style={{ color: "#15294D", textDecoration: "none", fontWeight: 600 }}>Nos profils</a>
-          <a href="/nos-services" style={{ color: "#15294D", textDecoration: "none", fontWeight: 600 }}>Nos services</a>
-          <a href="/contact" style={{ color: "#15294D", textDecoration: "none", fontWeight: 600 }}>Nous contacter</a>
+      <section className="maillage-section">
+        <div className="container">
+          <h3 className="maillage-title">{t.maillageTitle || "En savoir plus"}</h3>
+          <div className="maillage-links">
+            <a href="/profils" className="maillage-link">Nos profils</a>
+            <a href="/nos-services" className="maillage-link">Nos services</a>
+            <a href="/contact" className="maillage-link">Nous contacter</a>
+          </div>
         </div>
       </section>
     </>

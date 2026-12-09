@@ -30,6 +30,10 @@ export interface SharedDict {
     oapiProtection: string;
     contracts: string;
     publications: string;
+    profils: string;
+    temoignages: string;
+    faq: string;
+    nosServices: string;
   };
   footer: {
     brandPitch: string;
@@ -68,6 +72,10 @@ const sharedFr: SharedDict = {
     oapiProtection: "Protection OAPI",
     contracts: "Contrats",
     publications: "Publications",
+    profils: "Profils",
+    temoignages: "Témoignages",
+    faq: "FAQ",
+    nosServices: "Nos services",
   },
   footer: {
     brandPitch:
@@ -109,6 +117,10 @@ const sharedEn: SharedDict = {
     oapiProtection: "OAPI Protection",
     contracts: "Contracts",
     publications: "Publications",
+    profils: "Client profiles",
+    temoignages: "Testimonials",
+    faq: "FAQ",
+    nosServices: "Our services",
   },
   footer: {
     brandPitch:

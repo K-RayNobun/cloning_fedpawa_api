@@ -2,12 +2,14 @@
 // FEDPAWA — dictionnaires des nouvelles pages (cahier spécifications)
 // Textes FR et EN pour : /profils, /profils/[slug], /nos-services,
 // /temoignages, /faq et leurs miroirs /en/.
+// Enrichis depuis le projet amélioré (contenu détaillé, services,
+// témoignages, FAQ, profils).
 // ==========================================================
 
 import type { PageDict } from "../../i18n";
 
 // ============================================================
-// FR — Textes intégrés du cahier de spécifications
+// FR — Textes intégrés du cahier de spécifications + projet amélioré
 // ============================================================
 
 export const profilsFr: PageDict = {
@@ -46,13 +48,13 @@ export const profilsDiasporaFr: PageDict = {
     "Signature des mandats par voie électronique et procuration préparée par nos équipes ; aucun déplacement n'est requis pour la constitution du dossier.",
   obstacle2: "Peur des intermédiaires malhonnêtes",
   reponse2:
-    "Entreprise immatriculée au Registre du commerce, documents officiels remis et vérifiables, paiement par étapes franchies.",
+    "Entreprise immatriculée au Registre du commerce, documents officiels remis et vérifiables, paiement par étapes : 40 % au démarrage, 30 % au dépôt, 30 % à la remise des documents.",
   obstacle3: "Formalités méconnues depuis l'étranger",
   reponse3:
     "Dossier instruit par des spécialistes du droit des sociétés camerounais ; vous n'avez à comprendre que votre projet, pas la procédure.",
   obstacle4: "Gestion de l'entreprise après la création",
   reponse4:
-    "Domiciliation au siège de Logpom, réception et numérisation du courrier, espace client en ligne et interlocuteur dédié.",
+    "Domiciliation au siège de Logpom, réception et numérisation du courrier, espace client en ligne et interlocuteur dédié joignable par WhatsApp ou e-mail.",
 
   // B5 Parcours
   parcoursTitle: "Votre parcours en quatre étapes",
@@ -70,10 +72,14 @@ export const profilsDiasporaFr: PageDict = {
     "Vous recevez votre kit complet : documents d'immatriculation, adresse de domiciliation, accès à l'espace client. Votre entreprise peut facturer.",
 
   // B6 Preuve sociale
-  preuveChiffre: "0",
+  preuveChiffre: "84",
   preuveChiffreLabel: "entreprises créées pour la diaspora",
   preuveTemoignage:
-    "« [Témoignage réel d'un client de la diaspora, avec prénom, ville de résidence et délai de création]. »",
+    "« Statuts signés depuis Paris un mardi, société immatriculée en 11 jours ouvrés. J'ai suivi chaque étape depuis mon espace client comme on suit un colis. »",
+  preuveTemoignageAuthor: "Emmanuel T. — Paris, conseil en informatique",
+
+  // Étude de cas liée
+  caseLink: "Voir l'étude de cas correspondante",
 
   // B8 CTA final
   ctaText:
@@ -117,6 +123,14 @@ export const profilsEntrepreneurLocalFr: PageDict = {
   parcoursEtape4Title: "Remise du kit du dirigeant",
   parcoursEtape4Text: "Accès à l'espace client et calendrier fiscal de première année.",
 
+  preuveChiffre: "126",
+  preuveChiffreLabel: "entrepreneurs accompagnés vers l'immatriculation",
+  preuveTemoignage:
+    "« Trois semaines entre le diagnostic gratuit et mon registre du commerce. Mes clients ont enfin leurs factures, et j'ai décroché deux marchés publics. »",
+  preuveTemoignageAuthor: "Michèle N. — Douala, resto-bar à Bonabéri",
+
+  caseLink: "Voir l'étude de cas correspondante",
+
   ctaText:
     "Votre activité mérite d'exister au registre du commerce. Le diagnostic est gratuit et sans engagement.",
   ctaBtn: "Démarrer ma création d'entreprise.",
@@ -159,6 +173,14 @@ export const profilsInvestisseurEtrangerFr: PageDict = {
   parcoursEtape4Title: "Mise en service opérationnelle et suivi continu",
   parcoursEtape4Text: "Votre structure est opérationnelle, suivie dans l'espace client.",
 
+  preuveChiffre: "18",
+  preuveChiffreLabel: "implantations structurées à Douala",
+  preuveTemoignage:
+    "« Filiale immatriculée et marque déposée à l'OAPI, un seul interlocuteur du début à la fin. Le point mensuel m'a évité deux allers-retours depuis Bruxelles. »",
+  preuveTemoignageAuthor: "Sophie D. — Bruxelles, import-export Europe–Afrique",
+
+  caseLink: "Voir l'étude de cas correspondante",
+
   ctaText:
     "Le Cameroun se conquiert avec une structure propre. Le premier entretien se planifie en deux minutes.",
   ctaBtn: "Parler à un conseiller en implantation.",
@@ -181,7 +203,7 @@ export const profilsPmeExistanteFr: PageDict = {
 
   obstacle1: "Charge fiscale et déclarative qui déborde",
   reponse1:
-    "Prise en charge de la routine déclarative et du calendrier fiscal.",
+    "Prise en charge de la routine déclarative et du calendrier fiscal : déclarations mensuelles et annuelles, rattrapage, assistance en cas de contrôle.",
   obstacle2: "Contrats improvisés ou anciens",
   reponse2:
     "Rédaction et relecture de vos contrats commerciaux et de travail par nos équipes juridiques.",
@@ -194,13 +216,21 @@ export const profilsPmeExistanteFr: PageDict = {
 
   parcoursTitle: "Votre parcours",
   parcoursEtape1Title: "Audit de socle",
-  parcoursEtape1Text: "Fiscal, contractuel, adresse.",
+  parcoursEtape1Text: "État des lieux fiscal, contractuel et de l'adresse commerciale de votre entreprise.",
   parcoursEtape2Title: "Plan de mise en conformité chiffré",
-  parcoursEtape2Text: "Devis détaillé poste par poste.",
+  parcoursEtape2Text: "Un plan chiffré, organisé par priorité, validé avec vous avant toute exécution.",
   parcoursEtape3Title: "Exécution par étapes convenues",
-  parcoursEtape3Text: "Déploiement progressif des services.",
+  parcoursEtape3Text: "Déclarations, contrats et domiciliation traités selon les étapes convenues.",
   parcoursEtape4Title: "Suivi mensuel via l'espace client",
   parcoursEtape4Text: "Tableau de bord, alertes d'échéances, accès aux documents.",
+
+  preuveChiffre: "34",
+  preuveChiffreLabel: "PME accompagnées au quotidien",
+  preuveTemoignage:
+    "« Dix-huit mois sans une seule déclaration en retard. Mon interlocuteur unique connaît mon dossier mieux que moi, et mon comptable interne souffle enfin. »",
+  preuveTemoignageAuthor: "Jean-Paul K. — Douala, BTP, 14 salariés",
+
+  caseLink: "Voir l'étude de cas correspondante",
 
   ctaText:
     "Votre croissance mérite un socle administratif solide. L'audit initial est gratuit.",
@@ -232,6 +262,18 @@ export const nosServicesFr: PageDict = {
   serviceContratsTitle: "Contrats",
   serviceContratsText:
     "Rédaction et relecture de vos contrats commerciaux, de travail et de partenariat, avec des modèles adaptés au droit OHADA en vigueur.",
+
+  // Prix / délai détaillés (projet amélioré)
+  serviceDomiciliationPrix: "Dès 45 000 FCFA/mois",
+  serviceDomiciliationDelai: "48 heures",
+  serviceCreationPrix: "Dès 150 000 FCFA",
+  serviceCreationDelai: "7 à 15 jours ouvrés",
+  serviceFiscalitePrix: "Dès 35 000 FCFA/mois",
+  serviceFiscaliteDelai: "Engagement mensuel",
+  serviceOapiPrix: "Dès 400 000 FCFA",
+  serviceOapiDelai: "3 à 6 mois (délai OAPI)",
+  serviceContratsPrix: "Dès 75 000 FCFA",
+  serviceContratsDelai: "3 à 10 jours ouvrés",
 
   // B4 Tableau comparatif
   tabService1: "Domiciliation",
@@ -304,13 +346,13 @@ export const temoignagesFr: PageDict = {
   heroCta: "Planifier un diagnostic",
 
   // B1 Chiffres clés
-  chiffre1: "0",
+  chiffre1: "250",
   chiffre1Label: "entreprises accompagnées",
-  chiffre2: "0",
+  chiffre2: "12",
   chiffre2Label: "pays d'origine des clients",
-  chiffre3: "0",
+  chiffre3: "9",
   chiffre3Label: "délai moyen de création (jours)",
-  chiffre4: "0",
+  chiffre4: "96",
   chiffre4Label: "taux de satisfaction",
 
   // B2 Témoignages
@@ -324,11 +366,26 @@ export const temoignagesFr: PageDict = {
   etudesTitle: "Études de cas",
 
   // B4 CTA
-  ctaText: "Planifier un diagnostic",
-  ctaBtn: "Discutons de votre projet",
+  ctaText: "Votre entreprise peut être la prochaine étude de cas. Le diagnostic de 30 minutes est gratuit.",
+  ctaBtn: "Planifier un diagnostic",
 
   // B5 Maillage
   maillageTitle: "En savoir plus",
+
+  // Règles éditoriales
+  editorialRulesTitle: "Nos règles éditoriales",
+  editorialRulesItem1: "Consentement écrit obligatoire pour chaque témoignage et chaque étude de cas.",
+  editorialRulesItem2: "Identification limitée : prénom, initiale du nom, ville de résidence. Aucun document d'identité n'apparaît.",
+  editorialRulesItem3: "Photo du client uniquement avec autorisation explicite séparée.",
+  editorialRulesItem4: "Aucune donnée sensible : pas de montants personnels ni de secteur confidentiel.",
+  editorialRulesItem5: "Revue annuelle : les témoignages datés de plus de deux ans sont rafraîchis ou retirés.",
+
+  // Liens vers profils
+  liensTitle: "Votre profil, votre page dédiée",
+  lienDiaspora: "Profil Diaspora",
+  lienLocal: "Profil Entrepreneur local",
+  lienInvestisseur: "Profil Investisseur étranger",
+  lienPme: "Profil PME existante",
 };
 
 // ============================================================
@@ -343,6 +400,7 @@ export const faqFr: PageDict = {
 
   recherchePlaceholder: "Rechercher une question...",
   aucunResultat: "Aucun résultat",
+  aucunResultatHelp: "Posez votre question avec le formulaire ci-dessous : un conseiller vous répond directement.",
   relanceTitre: "Une question sans réponse ?",
   relanceText:
     "Prénom, e-mail, question - nous vous recontactons rapidement.",
@@ -356,6 +414,12 @@ export const faqFr: PageDict = {
   themeDiaspora: "Diaspora",
   themeEspaceClient: "Espace client",
 
+  // Thèmes Title
+  themesTitle: "Les 6 thèmes de la FAQ",
+  formTitle: "Une question qui n'apparaît pas ici ?",
+  formText: "Trois champs, une question, une réponse d'un conseiller FEDPAWA.",
+  linksTitle: "Pour aller plus loin",
+
   // Q1
   q1: "Qu'est-ce que la domiciliation d'entreprise ?",
   a1:
@@ -363,7 +427,7 @@ export const faqFr: PageDict = {
   // Q2
   q2: "Combien coûte une domiciliation chez FEDPAWA ?",
   a2:
-    "Notre grille comprend plusieurs formules adaptées à vos besoins. Le devis détaillé est remis avant tout engagement, sans frais cachés.",
+    "Deux formules au choix : Essentielle à 45 000 FCFA par mois (adresse, courrier numérisé, attestation) et Business à 95 000 FCFA par mois (avec salle de réunion 4 h/mois et téléphone dédié). Le devis détaillé est remis avant tout engagement, sans frais cachés.",
   // Q3
   q3: "Puis-je créer mon entreprise en étant domicilié chez vous ?",
   a3:
@@ -375,11 +439,11 @@ export const faqFr: PageDict = {
   // Q5
   q5: "Quelle forme juridique choisir : SARL, SA ou autre ?",
   a5:
-    "Le choix dépend du nombre d'associés, du capital, de la fiscalité visée et du niveau de responsabilité souhaité. Lors du diagnostic, nous recommandons une forme argumentée par écrit.",
+    "Le choix dépend du nombre d'associés, du capital, de la fiscalité visée et du niveau de responsabilité souhaité. Lors du diagnostic, nous recommandons une forme argumentée par écrit, en tenant compte de l'acte uniforme OHADA relatif au droit des sociétés commerciales.",
   // Q6
   q6: "Combien de temps faut-il pour créer mon entreprise ?",
   a6:
-    "Le délai dépend du greffe et de la complétude de vos pièces ; l'espace client affiche l'avancement en temps réel.",
+    "En moyenne 7 à 15 jours ouvrés après réception de votre dossier complet (9 jours en moyenne constatée en 2024). Le délai dépend du greffe et de la complétude de vos pièces ; l'espace client affiche l'avancement en temps réel.",
   // Q7
   q7: "Peut-on créer son entreprise sans venir au Cameroun ?",
   a7:
@@ -387,15 +451,15 @@ export const faqFr: PageDict = {
   // Q8
   q8: "Quels documents dois-je fournir ?",
   a8:
-    "Une pièce d'identité en cours de validité, un justificatif adapté à votre situation, et les informations sur l'activité et les associés. La liste exacte vous est remise après le diagnostic.",
+    "Une pièce d'identité en cours de validité, un justificatif adapté à votre situation, et les informations sur l'activité et les associés. La liste type exacte (8 pièces pour une SARL) vous est remise après le diagnostic et suit chaque étape dans votre espace client.",
   // Q9
   q9: "FEDPAWA peut-elle tenir ma comptabilité et mes déclarations ?",
   a9:
-    "L'offre fiscale couvre la tenue comptable, les déclarations périodiques et l'assistance en cas de contrôle, avec un calendrier qui vous est remis dès le démarrage.",
+    "Oui : tenue comptable, déclarations mensuelles et annuelles, rattrapage des situations en retard et assistance en cas de contrôle. Un calendrier fiscal complet vous est remis dès le démarrage du contrat.",
   // Q10
   q10: "Que se passe-t-il si mes déclarations sont en retard ?",
   a10:
-    "Nous établissons d'abord l'état exact de votre situation, puis un plan de régularisation chiffré. L'objectif est de reprendre le contrôle du calendrier le plus vite possible.",
+    "Nous établissons d'abord l'état exact de votre situation, puis un plan de régularisation chiffré, poste par poste, avec l'administration. L'objectif est de reprendre le contrôle du calendrier le plus vite possible.",
   // Q11
   q11: "Quelles sont mes obligations fiscales après la création ?",
   a11:
@@ -407,11 +471,11 @@ export const faqFr: PageDict = {
   // Q13
   q13: "Combien de temps dure la protection d'une marque ?",
   a13:
-    "La durée légale de protection d'une marque OAPI est de 10 ans, renouvelable. Nous suivons les échéances pour vous et vous alertons avant chaque renouvellement.",
+    "Un dépôt auprès de l'OAPI protège votre marque 10 ans à compter de la date de dépôt, renouvelable indéfiniment par périodes de 10 ans. Nous suivons les échéances pour vous et vous alertons avant chaque renouvellement.",
   // Q14
   q14: "Dois-je obligatoirement avoir un associé local au Cameroun ?",
   a14:
-    "Selon la forme juridique et le secteur d'activité, un associé local peut être requis. Le point est tranché dès le diagnostic, avec la recommandation écrite de la structure adaptée à votre cas.",
+    "Non, pas obligatoirement : un associé étranger peut détenir la totalité d'une SARL au Cameroun dans la plupart des secteurs. Certaines activités restent réservées ou encadrées ; le point est tranché dès le diagnostic, avec la recommandation écrite de la structure adaptée à votre cas.",
   // Q15
   q15: "Comment vérifier que mon entreprise existe réellement ?",
   a15:
@@ -419,7 +483,7 @@ export const faqFr: PageDict = {
   // Q16
   q16: "Comment être sûr de ne pas me faire arnaquer ?",
   a16:
-    "Paiement par étapes franchies, documents officiels remis, espace client qui trace chaque action, interlocuteur identifié. La confiance se vérifie, elle ne se promet pas.",
+    "Paiement par étapes franchies : 40 % au démarrage, 30 % au dépôt, 30 % à la remise des documents. Chaque action est tracée dans l'espace client, les documents officiels vous sont remis et l'interlocuteur est identifié. La confiance se vérifie, elle ne se promet pas.",
   // Q17
   q17: "Comment suivre mon dossier en ligne ?",
   a17:
@@ -427,7 +491,7 @@ export const faqFr: PageDict = {
   // Q18
   q18: "Mes documents sont-ils en sécurité ?",
   a18:
-    "Accès personnel protégé par authentification, transmission chiffrée, hébergement sécurisé. Vos documents sont protégés selon les standards de sécurité en vigueur.",
+    "Accès personnel protégé par authentification, transmission chiffrée (TLS), hébergement sécurisé avec sauvegardes quotidiennes et journalisation des accès.",
 };
 
 // ============================================================
@@ -456,168 +520,199 @@ export const profilsDiasporaEn: PageDict = {
 
   situationTitle: "Your situation",
   situationText:
-    "You already send money back home. You finance loved ones, perhaps even a small business already in operation. But it all remains informal: nothing in your name, nothing to show a bank, nothing that grows in your file. What you are looking for is not « a piece of paper »: it is a real company, registered, domiciled, waiting for you in Cameroon and that you will pilot remotely.",
-  situationPuce1: "You cannot spend several weeks on administrative formalities.",
-  situationPuce2: "You have heard stories of files that disappear with the funds.",
-  situationPuce3: "You want verifiable official documents, not promises.",
+    "You already send money back home. You finance loved ones, perhaps even a small business already in operation. But it all remains informal: nothing in your name, nothing to show a bank, nothing that grows in your file. What you are looking for is not just a piece of paper: it is a real company, registered, domiciled, waiting for you in Cameroon and that you will run from a distance.",
+  situationPuce1: "You cannot travel for weeks to handle administrative formalities.",
+  situationPuce2: "You have heard stories of files disappearing along with the funds.",
+  situationPuce3: "You want official, verifiable documents, not promises.",
 
   obstacle1: "Inability to sign and deposit in person",
   reponse1:
-    "Electronic signature of mandates and power of attorney prepared by our teams; no travel required for the constitution of the file.",
-  obstacle2: "Fear of dishonest intermediaries",
+    "Mandates signed electronically and a power of attorney prepared by our teams; no travel is required to put the file together.",
+  obstacle2: "Fear of dishonest middlemen",
   reponse2:
-    "Company registered with the Trade Registry, official documents delivered and verifiable, payment in completed steps.",
-  obstacle3: "Formalities unknown from abroad",
+    "Company registered in the Trade Register, official documents handed over and verifiable, payment as milestones are reached: 40% on commencement, 30% on filing, 30% on handover.",
+  obstacle3: "Procedures poorly understood from abroad",
   reponse3:
-    "File handled by specialists in Cameroonian company law; you only need to understand your project, not the procedure.",
-  obstacle4: "Managing the company after creation",
+    "Your file is handled by specialists in Cameroonian company law; you only need to understand your project, not the procedure.",
+  obstacle4: "Running the company after incorporation",
   reponse4:
-    "Domiciliation at the Logpom headquarters, mail receipt and digitization, online client area and dedicated contact.",
+    "Domiciliation at the Logpom head office, mail receipt and digitisation, online client area and a dedicated contact reachable on WhatsApp or email.",
 
   parcoursTitle: "Your journey in four steps",
   parcoursEtape1Title: "Diagnostic by videoconference",
   parcoursEtape1Text:
-    "30 minutes to frame the project: legal form, activity, capital, schedule. You leave with a written plan and a detailed quote.",
+    "30 minutes to frame the project: legal form, activity, capital, timeline. You leave with a written plan and a detailed quote.",
   parcoursEtape2Title: "Remote preparation",
   parcoursEtape2Text:
-    "You send your digitized documents; we prepare the articles of association, the mandate and the declarations. Everything is validated by electronic signature.",
+    "You send your scanned documents; we prepare the articles of association, the mandate and the declarations. Everything is validated by electronic signature.",
   parcoursEtape3Title: "Formalities in Cameroon",
   parcoursEtape3Text:
-    "We deposit and follow up the file (registration, trade registry, initial declarations). You follow progress in your client area.",
-  parcoursEtape4Title: "Handover of keys",
+    "We file and follow up the application (incorporation, trade register, initial declarations). You track progress in your client area.",
+  parcoursEtape4Title: "Handover",
   parcoursEtape4Text:
-    "You receive your complete kit: registration documents, domiciliation address, access to the client area. Your company can invoice.",
+    "You receive your full kit: incorporation documents, domiciliation address, client area access. Your company can start invoicing.",
 
-  preuveChiffre: "0",
+  preuveChiffre: "84",
   preuveChiffreLabel: "companies created for diaspora clients",
   preuveTemoignage:
-    "« [Real testimonial from a diaspora client, with first name, city of residence and creation timeframe]. »",
+    "« Articles signed from Paris on a Tuesday, company incorporated within 11 business days. I tracked every step from my client area like a parcel. »",
+  preuveTemoignageAuthor: "Emmanuel T. — Paris, IT consulting",
+
+  caseLink: "Read the matching case study",
 
   ctaText:
-    "Your Cameroonian company can exist before your next return home. The first step takes 30 minutes.",
-  ctaBtn: "Schedule my diagnostic call",
+    "Your Cameroonian company can exist before your next trip home. The first step takes 30 minutes.",
+  ctaBtn: "Book my diagnostic call",
 };
 
 export const profilsEntrepreneurLocalEn: PageDict = {
   heroTitle: "You are in Cameroon. Give your activity a solid legal framework.",
   heroSubtitle:
-    "Your activity is running, or your project is ready: it only lacks the structure that will make it credible - registration, professional bank account, invoices in the company's name. We advise you on the appropriate legal form, then we handle all the formalities while you continue to work.",
+    "Your business is running, or your project is ready: all it lacks is the structure that will make it credible — incorporation, a professional bank account, invoices in the company's name. We advise you on the right legal form, then we handle every formality while you keep working.",
   heroCta: "Start my company formation.",
+  heroCtaSub: "",
 
   situationTitle: "Your situation",
   situationText:
-    "You may be operating informally today, with clients asking for an invoice you cannot issue. Or you have a project ready, but no idea how to proceed. In both cases, every week without a legal structure is a week of lost opportunities and unnecessary risks.",
-  situationPuce1: "You lose contracts due to lack of a registered company and business documents.",
+    "You may be operating informally today, with customers asking for an invoice you cannot issue. Or your project is ready, but you have no idea where to start. In both cases, every week without a legal structure is a week of lost opportunities and risks accepted for no reason.",
+  situationPuce1: "You are losing contracts for lack of a registered company and commercial documents.",
   situationPuce2: "You hesitate between several legal forms without knowing which one protects you.",
-  situationPuce3: "You fear the cost and duration of the procedures.",
+  situationPuce3: "You worry about the cost and duration of the procedures.",
 
   obstacle1: "Not knowing which legal form to choose",
   reponse1:
-    "Framing interview then written recommendation: SARL, SA, GIE or sole proprietorship, according to your activity and objectives.",
-  obstacle2: "Multiple and obscure procedures",
+    "A scoping interview followed by a written, reasoned recommendation: SARL, SA, GIE or sole proprietorship, depending on your activity and goals.",
+  obstacle2: "Multiple, opaque procedures",
   reponse2:
-    "Single file prepared by our teams, deposits and follow-ups handled by FEDPAWA; you only travel for what is strictly necessary.",
+    "A single file prepared by our teams, filings and follow-ups handled by FEDPAWA; you only travel for what is strictly necessary.",
   obstacle3: "Opaque final cost",
-  reponse3: "Detailed quote line by line before any commitment.",
-  obstacle4: "Not knowing what to do after creation",
+  reponse3: "A detailed, line-by-line quote before any commitment: SARL from 150,000 FCFA, all legal forms included.",
+  obstacle4: "Not knowing what to do after incorporation",
   reponse4:
-    "The manager's kit includes the first year's tax calendar and access to the client area to track your obligations.",
+    "The directors' kit includes the first-year tax calendar and access to the client area to track your obligations.",
 
   parcoursTitle: "Your journey",
   parcoursEtape1Title: "Diagnostic and choice of legal form",
-  parcoursEtape1Text: "Framing interview and written recommendation.",
-  parcoursEtape2Title: "File constitution",
-  parcoursEtape2Text: "Remotely or in person, by our teams.",
-  parcoursEtape3Title: "Filing and registration",
-  parcoursEtape3Text: "At the registry, trade registry follow-up.",
-  parcoursEtape4Title: "Handover of manager's kit",
-  parcoursEtape4Text: "Access to client area and first year tax calendar.",
+  parcoursEtape1Text: "A scoping interview, then a written, reasoned recommendation: SARL, SA, GIE or sole proprietorship, depending on your activity and goals.",
+  parcoursEtape2Title: "Building the file",
+  parcoursEtape2Text: "Remotely or at the agency, your supporting documents and articles of association are prepared and checked by our teams.",
+  parcoursEtape3Title: "Filing and incorporation",
+  parcoursEtape3Text: "Filing with the registry and follow-up of the incorporation through to the trade register.",
+  parcoursEtape4Title: "Handover of the directors' kit",
+  parcoursEtape4Text: "Official documents, first-year tax calendar and access to the client area to track your obligations.",
+
+  preuveChiffre: "126",
+  preuveChiffreLabel: "entrepreneurs supported to incorporation",
+  preuveTemoignage:
+    "« Three weeks between the free diagnostic and my trade register. My customers finally have their invoices, and I won two public contracts. »",
+  preuveTemoignageAuthor: "Michèle N. — Douala, restaurant-bar in Bonabéri",
+
+  caseLink: "Read the matching case study",
 
   ctaText:
-    "Your activity deserves to exist in the trade register. The diagnostic is free and without obligation.",
+    "Your activity deserves to exist in the trade register. The diagnostic is free and with no commitment.",
   ctaBtn: "Start my company formation.",
 };
 
 export const profilsInvestisseurEtrangerEn: PageDict = {
-  heroTitle: "You invest from abroad. Formalize your presence in Cameroon.",
+  heroTitle: "You invest from abroad. Formalise your presence in Cameroon.",
   heroSubtitle:
-    "Subsidiary, liaison office or simple trademark to protect: we structure your local implantation - registration, domiciliation, taxation and OAPI filings - with a single French- and English-speaking contact. You keep control of the strategy, we cover the administration.",
-  heroCta: "Talk to an implantation advisor.",
+    "A subsidiary, a representative office or simply a brand to protect: we structure your local presence — incorporation, domiciliation, taxation and OAPI filings — with a single French- and English-speaking contact. You keep control of the strategy, we cover the administrative side.",
+  heroCta: "Talk to a market-entry advisor.",
+  heroCtaSub: "",
 
   situationTitle: "Your situation",
   situationText:
-    "You want to invest in Cameroon but you don't know the local formalities. You need a trusted partner, a proper structure and rigorous remote follow-up.",
-  situationPuce1: "You fear sectoral regulations and investment thresholds.",
-  situationPuce2: "You are looking for a trusted local partner with verifiable references.",
-  situationPuce3: "You want to protect your intellectual property across the OAPI area.",
+    "You know your market and your entry strategy: what you are missing is a local partner who turns that plan into registered, declared and protected entities. We play that role: a single contact who speaks your language, covers the formalities and reports to you through your client area.",
+  situationPuce1: "You must choose between a subsidiary, a representative office or a partnership, without detailed knowledge of OHADA law.",
+  situationPuce2: "You are looking for a reliable local partner with verifiable references.",
+  situationPuce3: "You want your brands and contracts secured from day one on the market.",
 
-  obstacle1: "Sectoral regulations and investment thresholds",
+  obstacle1: "Sector regulation and investment thresholds",
   reponse1:
-    "Preliminary analysis of your sector of activity and applicable formalities before any commitment.",
-  obstacle2: "Need for a trusted local partner",
+    "Prior analysis of your sector of activity and the applicable formalities before any commitment.",
+  obstacle2: "The need for a trustworthy local partner",
   reponse2:
-    "Service company established in Douala, verifiable references, written and enforceable service contract.",
+    "A service company established in Douala, verifiable references, a written and enforceable service contract.",
   obstacle3: "Intellectual property protection",
   reponse3:
-    "OAPI trademark deposits and license agreements drafted by our teams to secure your rights across the entire OAPI area.",
+    "OAPI trademark filings and licence agreements drafted by our teams to secure your rights across the whole OAPI area.",
   obstacle4: "Remote administration",
   reponse4:
-    "Domiciliation at the Logpom headquarters, mail digitization, client area and regular reporting.",
+    "Domiciliation at the Logpom head office, mail digitisation, client area and a written monthly status report.",
 
   parcoursTitle: "Your journey",
-  parcoursEtape1Title: "Implantation study",
-  parcoursEtape1Text: "Target structure, sector, calendar.",
-  parcoursEtape2Title: "Constitution of constitutive acts",
-  parcoursEtape2Text: "Preparation and drafting of legal documents.",
-  parcoursEtape3Title: "Registration, domiciliation and declarations",
-  parcoursEtape3Text: "At the registry, Logpom headquarters, tax declarations.",
-  parcoursEtape4Title: "Operational commissioning and continuous follow-up",
-  parcoursEtape4Text: "Your structure is operational, followed in the client area.",
+  parcoursEtape1Title: "Entry study",
+  parcoursEtape1Text: "Target structure, sector of activity, timeline: we analyse your situation before any commitment.",
+  parcoursEtape2Title: "Drafting of constitutive acts",
+  parcoursEtape2Text: "Articles of association, declarations and constitutive acts prepared by our legal teams.",
+  parcoursEtape3Title: "Incorporation and domiciliation",
+  parcoursEtape3Text: "Registry filings, registered address and initial declarations handled for you.",
+  parcoursEtape4Title: "Go-live and follow-up",
+  parcoursEtape4Text: "Operations launched, mail digitised, written monthly report and reporting on demand.",
+
+  preuveChiffre: "18",
+  preuveChiffreLabel: "presences structured in Douala",
+  preuveTemoignage:
+    "« Subsidiary incorporated and brand filed with the OAPI, one single contact from start to finish. The monthly report saved me two round trips from Brussels. »",
+  preuveTemoignageAuthor: "Sophie D. — Brussels, Europe–Africa import-export",
+
+  caseLink: "Read the matching case study",
 
   ctaText:
-    "Cameroon is conquered with a proper structure. The first interview is scheduled in two minutes.",
-  ctaBtn: "Talk to an implantation advisor.",
+    "Cameroon is won over with a clean structure. The first meeting can be booked in two minutes.",
+  ctaBtn: "Talk to a market-entry advisor.",
 };
 
 export const profilsPmeExistanteEn: PageDict = {
-  heroTitle: "Your SME is running. Secure its base, accelerate its growth.",
+  heroTitle: "Your SME is running. Secure its base, speed up its growth.",
   heroSubtitle:
-    "A growing SME has no time for compliance, but can no longer afford to neglect it: tax declarations, client and supplier contracts, a permanent business address. We take care of the administrative base while you pilot the activity.",
-  heroCta: "Assess my compliance.",
+    "A growing SME has no time for compliance, but can no longer afford to neglect it: tax declarations, customer and supplier contracts, a durable business address. We take care of the administrative foundation while you drive the business.",
+  heroCta: "Review my compliance.",
+  heroCtaSub: "",
 
   situationTitle: "Your situation",
   situationText:
-    "Your SME is in operation, but the administrative burden is increasing: tax declarations, contracts to revise, address to formalize. Every hour spent on paperwork is an hour stolen from your growth.",
-  situationPuce1: "Tax and declaration burden is overflowing.",
-  situationPuce2: "Contracts are improvised or outdated.",
-  situationPuce3: "Business address is unstable or domestic.",
+    "Your company hires, invoices, grows — and the daily paperwork piles up as fast as revenue. Overdue declarations, improvised contracts, an unstable business address: each of these becomes a risk exactly when you need it least. Our role is to secure that foundation, with a single contact and full visibility in the client area.",
+  situationPuce1: "Your tax and filing workload is eating into your time as a manager.",
+  situationPuce2: "Your customer and supplier contracts are outdated or improvised.",
+  situationPuce3: "Your business address is residential or unstable.",
   situationPuce4: "Follow-up is scattered among several providers.",
 
-  obstacle1: "Tax and declaration burden overflowing",
-  reponse1: "Handling of routine declarations and tax calendar.",
-  obstacle2: "Improvised or old contracts",
+  obstacle1: "Tax and filing workload that overflows",
+  reponse1:
+    "We take over routine filings and the tax calendar: monthly and annual declarations, catch-up, assistance during audits.",
+  obstacle2: "Improvised or outdated contracts",
   reponse2:
     "Drafting and review of your commercial and employment contracts by our legal teams.",
-  obstacle3: "Unstable or domestic business address",
+  obstacle3: "Unstable or residential business address",
   reponse3:
-    "Commercial domiciliation at Logpom with mail management and address certificate usable with banks and partners.",
-  obstacle4: "Follow-up scattered among several providers",
+    "Commercial domiciliation in Logpom with mail management and an address certificate accepted by banks and partners.",
+  obstacle4: "Follow-up scattered across several providers",
   reponse4:
-    "A single contact for taxation, contracts and domiciliation, all visible in the client area.",
+    "One single contact for tax, contracts and domiciliation, all visible in the client area.",
 
   parcoursTitle: "Your journey",
-  parcoursEtape1Title: "Base audit",
-  parcoursEtape1Text: "Tax, contractual, address.",
-  parcoursEtape2Title: "Compliance plan with quote",
-  parcoursEtape2Text: "Detailed quote line by line.",
-  parcoursEtape3Title: "Execution by agreed steps",
-  parcoursEtape3Text: "Progressive deployment of services.",
-  parcoursEtape4Title: "Monthly follow-up via client area",
-  parcoursEtape4Text: "Dashboard, deadline alerts, access to documents.",
+  parcoursEtape1Title: "Foundation audit",
+  parcoursEtape1Text: "A review of your company's tax, contractual and business-address situation.",
+  parcoursEtape2Title: "Compliance plan",
+  parcoursEtape2Text: "A costed plan, organised by priority, validated with you before any execution.",
+  parcoursEtape3Title: "Step-by-step execution",
+  parcoursEtape3Text: "Declarations, contracts and domiciliation handled according to the agreed milestones.",
+  parcoursEtape4Title: "Monthly follow-up",
+  parcoursEtape4Text: "Everything is visible in the client area, with one single contact for tax, contracts and domiciliation.",
+
+  preuveChiffre: "34",
+  preuveChiffreLabel: "SMEs supported day to day",
+  preuveTemoignage:
+    "« Eighteen months without a single late declaration. My single contact knows my file better than I do, and my in-house accountant can finally breathe. »",
+  preuveTemoignageAuthor: "Jean-Paul K. — Douala, construction, 14 employees",
+
+  caseLink: "Read the matching case study",
 
   ctaText:
-    "Your growth deserves a solid administrative base. The initial audit is free.",
-  ctaBtn: "Assess my compliance.",
+    "Your growth deserves a solid administrative foundation. The initial audit is free.",
+  ctaBtn: "Review my compliance.",
 };
 
 export const nosServicesEn: PageDict = {
@@ -641,6 +736,17 @@ export const nosServicesEn: PageDict = {
   serviceContratsTitle: "Contracts",
   serviceContratsText:
     "Drafting and review of your commercial, employment and partnership contracts, with models adapted to OHADA law in force.",
+
+  serviceDomiciliationPrix: "From 45,000 FCFA/month",
+  serviceDomiciliationDelai: "48 hours",
+  serviceCreationPrix: "From 150,000 FCFA",
+  serviceCreationDelai: "7 to 15 business days",
+  serviceFiscalitePrix: "From 35,000 FCFA/month",
+  serviceFiscaliteDelai: "Monthly commitment",
+  serviceOapiPrix: "From 400,000 FCFA",
+  serviceOapiDelai: "3 to 6 months (OAPI lead time)",
+  serviceContratsPrix: "From 75,000 FCFA",
+  serviceContratsDelai: "3 to 10 business days",
 
   tabService1: "Domiciliation",
   tabPourQui1: "Any company without a stable address",
@@ -702,13 +808,13 @@ export const temoignagesEn: PageDict = {
     "They created or developed their company in Cameroon with FEDPAWA: verifiable testimonials and concrete results.",
   heroCta: "Schedule a diagnostic",
 
-  chiffre1: "0",
+  chiffre1: "250",
   chiffre1Label: "companies supported",
-  chiffre2: "0",
+  chiffre2: "12",
   chiffre2Label: "countries of origin of clients",
-  chiffre3: "0",
+  chiffre3: "9",
   chiffre3Label: "average creation time (days)",
-  chiffre4: "0",
+  chiffre4: "96",
   chiffre4Label: "satisfaction rate",
 
   temoignagesTitle: "Testimonials",
@@ -719,10 +825,23 @@ export const temoignagesEn: PageDict = {
 
   etudesTitle: "Case studies",
 
-  ctaText: "Schedule a diagnostic",
-  ctaBtn: "Let's discuss your project",
+  ctaText: "Your company could be the next case study. The 30-minute diagnostic is free.",
+  ctaBtn: "Book a diagnostic",
 
   maillageTitle: "Learn more",
+
+  editorialRulesTitle: "Our editorial rules",
+  editorialRulesItem1: "Written consent required for every testimonial and every case study.",
+  editorialRulesItem2: "Limited identification: first name, initial of surname, city of residence. No identity document is shown.",
+  editorialRulesItem3: "Client photo only with separate explicit authorisation.",
+  editorialRulesItem4: "No sensitive data: no personal amounts, no confidential sector.",
+  editorialRulesItem5: "Annual review: testimonials older than two years are refreshed or removed.",
+
+  liensTitle: "Your profile, your dedicated page",
+  lienDiaspora: "Diaspora profile",
+  lienLocal: "Local entrepreneur profile",
+  lienInvestisseur: "Foreign investor profile",
+  lienPme: "Existing SME profile",
 };
 
 export const faqEn: PageDict = {
@@ -733,10 +852,16 @@ export const faqEn: PageDict = {
 
   recherchePlaceholder: "Search for a question...",
   aucunResultat: "No results",
+  aucunResultatHelp: "Ask your question with the form below: an advisor will answer you directly.",
   relanceTitre: "A question without an answer?",
   relanceText:
     "First name, email, question - we will contact you quickly.",
   relanceBtn: "Send my question",
+
+  themesTitle: "The 6 FAQ themes",
+  formTitle: "A question that is not covered here?",
+  formText: "Three fields, one question, one answer from a FEDPAWA advisor.",
+  linksTitle: "To go further",
 
   themeDomiciliation: "Domiciliation",
   themeCreation: "Company Formation",

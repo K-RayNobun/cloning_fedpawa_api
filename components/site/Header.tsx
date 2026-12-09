@@ -299,6 +299,12 @@ export default function Header({ locale = "fr", active = "" }: HeaderProps) {
           <Link href={routes.aboutUs} onClick={() => setMobileOpen(false)}>{shared.nav.aboutUs}</Link>
           <Link href={routes.contact} onClick={() => setMobileOpen(false)}>{shared.nav.contact}</Link>
 
+          {/* Nouvelles pages — profils, témoignages, FAQ, nos-services */}
+          <Link href={routes.profils} onClick={() => setMobileOpen(false)} className="mobile-nav-section-title">{shared.nav.profils}</Link>
+          <Link href={routes.temoignages} onClick={() => setMobileOpen(false)}>{shared.nav.temoignages}</Link>
+          <Link href={routes.faq} onClick={() => setMobileOpen(false)}>{shared.nav.faq}</Link>
+          <Link href={routes.nosServices} onClick={() => setMobileOpen(false)}>{shared.nav.nosServices}</Link>
+
           {connected && (
             <div className="mobile-accordion">
               <button onClick={() => setMobileProfileOpen(!mobileProfileOpen)}>Mon compte ▾</button>
