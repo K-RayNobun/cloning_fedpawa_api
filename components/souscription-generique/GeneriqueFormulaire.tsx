@@ -1285,6 +1285,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                               </label>
                               {field.type === "select" ? (
                                 <select
+                                  key={"select-" + step + "-" + field.name}
                                   id={fieldId}
                                   name={field.name}
                                   className={`form-control ${fieldErrors[field.name] ? "error" : ""}`}
@@ -1353,7 +1354,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                         {/* #3 Dropzones de fichiers (KYC, logo, etc.) */}
                         {stepDef.files?.map((file) => (
                           <DropzoneGen
-                            key={file.id}
+                            key={"dropzone-" + step + "-" + file.id}
                             field={file}
                             file={form.files?.[file.id]}
                             onFileChange={(f) =>
