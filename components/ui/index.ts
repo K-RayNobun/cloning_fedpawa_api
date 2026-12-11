@@ -13,4 +13,6 @@ export { default as ComparisonTable } from "../ComparisonTable";
 export { default as Counter } from "../Counter";
 export { default as TestimonialsExplorer } from "../TestimonialsExplorer";
 export { default as LinksRow } from "../LinksRow";
+export { default as FaqExplorer } from "../FaqExplorer";
+export { default as ContactForm } from "../ContactForm";
 export { Icon } from "../icons";
