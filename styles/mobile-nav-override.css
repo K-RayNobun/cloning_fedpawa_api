@@ -31,6 +31,19 @@
     font-weight: bold !important;
 }
 
+/* Section title dans le menu mobile (ex: PROFILS) */
+.mobile-nav-section-title {
+    display: block !important;
+    font-size: 0.75rem !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.1em !important;
+    text-transform: uppercase !important;
+    color: var(--color-gold, #D4AF37) !important;
+    margin: 24px 0 12px 0 !important;
+    padding-top: 16px !important;
+    border-top: 1px solid rgba(255,255,255,0.08) !important;
+}
+
 /* Toggles thème et langue : 32x32px (48 / 1,5) — groupés côte à côte, sans espace entre eux */
 .mobile-nav-toggles .mobile-mode-toggle,
 .mobile-nav-toggles .mobile-lang-toggle {
@@ -52,4 +65,4 @@
     font-size: 24px !important;
     margin-left: 16px !important;
     padding: 0 !important;
- }
+}

@@ -140,6 +140,10 @@ const MIRROR_SEGMENTS = [
   "admin-dashboard",
   "admin-document",
   "verification-email",
+  "profils",
+  "nos-services",
+  "temoignages",
+  "faq",
 ] as const;
 
 /**
