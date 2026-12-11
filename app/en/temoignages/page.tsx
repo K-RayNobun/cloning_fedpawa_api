@@ -4,7 +4,7 @@
 import type { Metadata } from "next";
 import Hero from "@/components/ui/Hero";
 import TestimonialsExplorer from "@/components/TestimonialsExplorer";
-import { CtaBand, LinksRow, Breadcrumb, SectionHeader, Icon } from "@/components/ui";
+import { CtaBand, LinksRow, Breadcrumb, SectionHeader, Icon, Newsletter } from "@/components/ui";
 import { getTemoignages, getCaseStudies, testimonialSkeletons } from "@/lib/content/testimonials";
 import { SITE_URL } from "@/lib/seo";
 
@@ -100,6 +100,15 @@ export default function TemoignagesPage() {
       </section>
 
       <CtaBand text={t.ctaFinal.text} primary={t.ctaFinal.button} primaryHref="/en/contact" />
+
+      <Newsletter
+        title="Receive our next case studies"
+        text="One email per month max: a real case, a key figure, a practical tip. No spam, instant unsubscribe."
+        buttonText="Subscribe"
+        placeholder="Your professional email"
+        successText="Thanks! You'll receive our next case studies."
+        errorText="Error, please try again."
+      />
 
       <section className="section-padding section-alt">
         <div className="container">

@@ -366,6 +366,33 @@ textarea.form-control { min-height: 120px; resize: vertical; }
 .home-card p { font-size: 0.85rem; color: var(--color-text-muted); }
 .home-card-go { margin-top: auto; color: var(--color-primary); }
 
+/* Trust logos — bandeau partenaires/clients */
+.trust-logos-section { background: var(--color-bg-main); border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
+.trust-logos-grid { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 40px; padding: 20px 0; }
+.trust-logo-item { display: flex; flex-direction: column; align-items: center; gap: 8px; opacity: 0.5; transition: var(--transition-fast); filter: grayscale(1); }
+.trust-logo-item:hover { opacity: 1; filter: grayscale(0); transform: translateY(-2px); }
+.trust-logo-link { display: flex; flex-direction: column; align-items: center; gap: 8px; text-decoration: none; color: inherit; }
+.trust-logo-name { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-muted); transition: var(--transition-fast); }
+.trust-logo-link:hover .trust-logo-name { color: var(--color-gold); }
+
+/* Newsletter — capture email */
+.newsletter-section { background: var(--color-bg-main); }
+.newsletter-card { max-width: 720px; margin: 0 auto; background: var(--color-surface-dark); color: #fff; padding: 50px 40px; border-radius: 16px; text-align: center; position: relative; overflow: hidden; }
+.newsletter-card::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: linear-gradient(90deg, var(--color-gold), var(--color-primary)); }
+.newsletter-content h3 { font-size: clamp(1.5rem, 3vw, 2rem); margin-bottom: 12px; }
+.newsletter-content p { color: var(--color-text-light); font-size: 1.05rem; max-width: 520px; margin: 0 auto; }
+.newsletter-form { margin-top: 32px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.newsletter-input-group { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; width: 100%; max-width: 520px; }
+.newsletter-input-group .form-control { flex: 1; min-width: 240px; background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.18); color: #fff; }
+.newsletter-input-group .form-control::placeholder { color: var(--color-text-light); }
+.newsletter-input-group .form-control:focus { border-color: var(--color-gold); box-shadow: 0 0 0 3px rgba(212,175,55,0.18); }
+.newsletter-input-group .btn-primary { background: var(--color-gold); color: var(--color-surface-dark); border-color: var(--color-gold); }
+.newsletter-input-group .btn-primary:hover { background: #c4a02e; border-color: #c4a02e; transform: translateY(-2px); }
+.newsletter-success, .newsletter-error { display: inline-flex; align-items: center; gap: 8px; font-size: 0.9rem; padding: 10px 16px; border-radius: 8px; }
+.newsletter-success { background: rgba(30,125,79,0.18); color: var(--color-success); border: 1px solid var(--color-success); }
+.newsletter-error { background: rgba(192,57,43,0.18); color: var(--color-danger); border: 1px solid var(--color-danger); }
+.newsletter-privacy { margin-top: 8px; font-size: 0.75rem; color: var(--color-text-light); font-style: italic; }
+
 /* Responsive — mobile-first rules (§7.2) */
 @media (max-width: 991px) {
   .nav-list, .nav-actions .lang-toggle, .nav-actions .nav-cta { display: none; }
@@ -393,6 +420,15 @@ textarea.form-control { min-height: 120px; resize: vertical; }
   .testimonial-card { padding: 28px 24px; }
   .service-detail, .parcours-box, .contact-form, .faq-form-card { padding: 24px 20px; }
   .stats-wrap { grid-template-columns: 1fr; }
+
+  /* Trust logos & newsletter mobile */
+  .trust-logos-grid { gap: 24px; }
+  .trust-logo-item { gap: 6px; }
+  .trust-logo-name { font-size: 0.64rem; }
+  .newsletter-card { padding: 36px 24px; }
+  .newsletter-input-group { flex-direction: column; align-items: stretch; }
+  .newsletter-input-group .form-control { min-width: 0; }
+  .newsletter-input-group .btn-primary { width: 100%; }
 
   /* Le tableau comparatif se transforme en cartes empilées (§4.6 / §7.2) */
   .compare-table thead { display: none; }

@@ -15,4 +15,6 @@ export { default as TestimonialsExplorer } from "../TestimonialsExplorer";
 export { default as LinksRow } from "../LinksRow";
 export { default as FaqExplorer } from "../FaqExplorer";
 export { default as ContactForm } from "../ContactForm";
+export { default as TrustLogos } from "../TrustLogos";
+export { default as Newsletter } from "../Newsletter";
 export { Icon } from "../icons";
