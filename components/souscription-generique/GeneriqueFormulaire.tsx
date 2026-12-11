@@ -960,7 +960,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
       if (payload.telephone) payload.telephone = normalizeTelephone(payload.telephone);
       // Token CSRF (cookie XSRF-TOKEN de Laravel Sanctum)
       const csrfToken = getCsrfToken();
-      if (csrfToken) payload._token = csrfToken;
+      payload._token = csrfToken || ''; // Always include _token to prevent 419 Page Expired rejection
 
       // ALERTE DEBUG : afficher les données sensibles avant envoi
       const debugPayload = { ...payload };
